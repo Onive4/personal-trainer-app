@@ -115,6 +115,9 @@ set_logs            id, session_id, slot_id, exercise_id, serie_num, tipo_carga
                     observacao, substitui_id, anulada, profile_id, created_at
 nutrition_targets   id, profile_id, data, tmb, tdee, kcal_alvo, proteina_g, gordura_g,
                     carbo_g, objetivo, peso_alvo_semana_pct, motivo
+interventions       id, profile_id, mesocycle_id, slot_id, novo_slot_id, exercise_id,
+                    gatilho (A–D), degrau (1–4), tipo, status (aceita | recusada),
+                    titulo, motivo, dados (jsonb), created_at — append-only
 sync_outbox         id, tabela, operacao, payload (jsonb), tentativas, status
 ```
 
@@ -414,6 +417,16 @@ Decisões do M4 (migração `0010`, motor em `src/engine/progression.ts`, telas 
 **M5 — Progressão e platô**
 Dupla progressão autorregulada; cálculo de e1RM; os quatro gatilhos; escada de intervenção; deload; revisão de mesociclo com diagnóstico.
 *Pronto quando:* os testes de cenário passam e um platô simulado gera a intervenção certa, com justificativa.
+
+Decisões do M5 (migração `0012`, motor em `src/engine/progression.ts`, `plateau.ts` e `revisao.ts`, telas em `src/features/progresso/`):
+- **Dupla progressão adaptada ao "Como foi?"** (o RIR por série saiu no M4): olha o último treino do exercício fora da semana leve. Todas as séries no topo da faixa e não foi "Pesado" → sobe o peso e volta ao mínimo da faixa; chegou ao topo mas foi "Pesado" → repete o peso; dentro da faixa → mesmo peso, +1 repetição; abaixo do mínimo → mantém, e se repetir no treino seguinte baixa ~10%. Sem carga e no topo → "deixe mais difícil" (mais devagar ou +1 série). A sugestão já vem preenchida na série e aparece como "Hoje: 14 kg (+2 kg)" com o motivo numa frase. A pessoa ajusta como quiser.
+- **Incrementos:** halteres e parte de cima +2 kg (halteres no Brasil vão de 2 em 2); pernas com barra ou máquina +4 kg; pesos abaixo de 8 kg +1 kg; máquina com placas +1 placa. Substitui os +2,5/+5 kg da seção 7.
+- **Força estimada (e1RM):** Epley sem o ajuste por RIR (`carga × (1 + reps/30)`), usada só por dentro (gatilhos e "evoluiu/travou"). Na tela aparecem séries reais ("12 kg × 10 → 14 kg × 8").
+- **Gatilhos** (janela dos últimos 4 treinos do exercício no mesmo dia da semana, fora da semana leve, só depois do último ajuste aceito nele): A = força sem subir em 3 treinos e nenhum deles "Leve"; B = último treino ≥ 5% abaixo do melhor da fase, caindo, e não "Leve"; C = Σ peso × repetições igual (±3%) em 3 treinos de 2 semanas diferentes; D = "Como você está hoje?" baixo nas 3 últimas sessões. Prioridade D > B > A/C.
+- **Respostas:** D → "Uma semana com menos séries" (`sessions.volume_pct` = 80 por uma volta de treinos). B ou degrau 4 → semana leve adiantada: as próximas sessões são da semana leve e, depois de uma volta, a fase termina. A/C → escada por exercício: 1) nova faixa (8–12 → 5–8; faixa baixa sobe); 2) trocar por um parecido (mesmo padrão e músculo, disponível e ainda não usado no treino); 3) +2 séries se o grupo ficar até o teto do nível; 4) semana leve adiantada. Degrau sem opção é pulado.
+- **Nada sem aprovação:** o motor calcula as sugestões no aparelho; a pessoa vê cartão com título, motivo, "Aceitar" e "Agora não". `interventions` (append-only) grava a resposta com gatilho, degrau, tipo, título e motivo. Recusada não volta até haver um treino novo. Aceitar faixa, troca ou séries cria slot novo com `substituiu_slot_id`; o treino passa a usar só os slots em vigor. "Mudanças nesta fase" lista os ajustes aceitos.
+- **Fim da fase:** treinos feitos ÷ previstos, recordes, melhor série no começo e no fim de cada exercício (evoluiu > +2%, travou, caiu < −2%), músculos que evoluíram e travaram, peso no começo e no fim. "Ver a próxima fase" monta a proposta com foco em até 2 músculos (um que travou + os escolhidos no questionário) e evita os exercícios que travaram (−6 na pontuação, motivo "no lugar de um exercício que parou de evoluir"). A proposta mostra "Montado a partir da fase que terminou"; aprovar marca a fase anterior como concluída e guarda o diagnóstico no novo mesociclo.
+
 
 **M6 — Dashboards**
 Evolução de e1RM por exercício; volume semanal por músculo; peso com média móvel; medidas; aderência.

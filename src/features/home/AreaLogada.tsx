@@ -15,6 +15,8 @@ import { ProgramaScreen } from '../programa/ProgramaScreen'
 import { PropostaScreen } from '../programa/PropostaScreen'
 import { TreinoScreen } from '../sessao/TreinoScreen'
 import { ResumoSessaoScreen } from '../sessao/ResumoSessaoScreen'
+import { SugestoesScreen } from '../progresso/SugestoesScreen'
+import { FimDaFaseScreen } from '../progresso/FimDaFaseScreen'
 
 function assinarConexao(f: () => void) {
   window.addEventListener('online', f)
@@ -85,6 +87,10 @@ export function AreaLogada({ userId, email, nomeDaSessao, onSair }: Props) {
   }
 
   switch (caminho) {
+    case '/progresso/sugestoes':
+      return <SugestoesScreen userId={userId} onVoltar={voltar} />
+    case '/progresso/fase':
+      return <FimDaFaseScreen userId={userId} onVoltar={voltar} onIr={ir} />
     case '/treino':
       return <TreinoScreen userId={userId} onVoltar={voltar} onIr={ir} onAbrirExercicio={abrirExercicio} />
     case '/programa':

@@ -91,6 +91,10 @@ export function ProgramaScreen({ userId, onVoltar, onIr, onAbrirExercicio }: Pro
 
       <PorQue frases={explicacao} />
 
+      <Button variante="secundario" onClick={() => onIr('/progresso/sugestoes')}>
+        Sugestões e mudanças nesta fase
+      </Button>
+
       <Button onClick={() => onIr('/treino')}>Ir para o treino de hoje</Button>
 
       {dias.map((dia) => (

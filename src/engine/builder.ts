@@ -123,6 +123,8 @@ export interface EntradaPrograma {
   catalogo: readonly Exercicio[]
   /** Exercícios do bloco anterior: o motor prefere variar. */
   anteriores?: readonly string[]
+  /** Exercícios que pararam de evoluir na fase anterior: o motor evita repetir. */
+  travados?: readonly string[]
   /** 0 = melhor proposta; cada "outra proposta" soma 1. */
   variante?: number
 }
@@ -199,6 +201,7 @@ function escolher(
 
   const k = e.conhecimento
   const anteriores = new Set(e.anteriores ?? [])
+  const travados = new Set(e.travados ?? [])
   // Quem ainda não conhece os aparelhos: máquinas e cabos, e repetir o mesmo exercício na semana
   // (aprende mais rápido). Quem conhece bem: peso livre e variedade.
   const pontuar = (x: Exercicio) =>
@@ -207,7 +210,8 @@ function escolher(
     (k === 'nenhum' ? (usadosNaSemana.has(x.slug) ? 2 : 0) : usadosNaSemana.has(x.slug) ? 0 : 10) +
     ((molde.tipo === 'composto') === (x.mecanica === 'composto') ? 3 : 0) +
     (k === 'bem' ? (LIVRE.test(x.equipamento) ? 1 : 0) : ESTAVEL.test(x.equipamento) ? (k === 'nenhum' ? 4 : 1) : 0) +
-    (anteriores.size > 0 && !anteriores.has(x.slug) && k !== 'nenhum' ? 1 : 0)
+    (anteriores.size > 0 && !anteriores.has(x.slug) && k !== 'nenhum' ? 1 : 0) +
+    (travados.has(x.slug) ? -6 : 0)
 
   const ordenados = candidatos
     .map((x) => ({ x, p: pontuar(x) }))
@@ -229,7 +233,9 @@ function escolher(
         ? 'aparelho que guia o movimento, mais fácil de aprender'
         : 'melhor opção da sua academia para este movimento',
   ]
-  if (anteriores.size > 0 && !anteriores.has(x.slug) && k !== 'nenhum') partes.push('diferente da fase anterior')
+  if (travados.size > 0 && !travados.has(x.slug) && candidatos.some((c) => travados.has(c.slug)))
+    partes.push('no lugar de um exercício que parou de evoluir')
+  else if (anteriores.size > 0 && !anteriores.has(x.slug) && k !== 'nenhum') partes.push('diferente da fase anterior')
   if (usadosNaSemana.has(x.slug)) partes.push(k === 'nenhum' ? 'repetido na semana para você pegar o jeito' : 'repetido na semana por falta de outra opção')
   return { exercicio: x, motivo: partes.join('; ') }
 }

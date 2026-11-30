@@ -5,6 +5,7 @@
 import { conhecimentoDe, podeGerarPrograma } from '../../engine/anamnese'
 import { montarMesociclo, type PropostaMesociclo, type SlotProposto } from '../../engine/builder'
 import type { Exercicio } from '../../engine/catalogo'
+import { slotsVigentes } from '../../engine/progression'
 import {
   db,
   enfileirarSync,
@@ -33,7 +34,8 @@ export async function programaAtual(userId: string): Promise<ProgramaAtual | und
   const mesos = await db.mesocycles.where('program_id').equals(programa.id).toArray()
   const mesociclo = mesos.sort((a, b) => b.numero - a.numero)[0]
   if (!mesociclo) return undefined
-  const slots = (await db.slots.where('mesocycle_id').equals(mesociclo.id).toArray()).sort(
+  // Ajustes aceitos (M5) substituem slots: só os que estão em vigor.
+  const slots = slotsVigentes(await db.slots.where('mesocycle_id').equals(mesociclo.id).toArray()).sort(
     (a, b) => a.dia - b.dia || a.ordem - b.ordem,
   )
   return { programa, mesociclo, slots }
@@ -49,8 +51,20 @@ export async function pendenciaParaGerar(userId: string): Promise<'anamnese' | '
 }
 
 /** Gera (ou regera com outra variante) a proposta e guarda no aparelho. */
-export async function gerarProposta(userId: string, catalogo: readonly Exercicio[], variante = 0): Promise<PropostaLocal> {
-  const [anamnese, gym, atual] = await Promise.all([anamneseAtual(userId), academiaAtiva(userId), programaAtual(userId)])
+export async function gerarProposta(
+  userId: string,
+  catalogo: readonly Exercicio[],
+  variante = 0,
+  faseNova?: PropostaLocal['fase'],
+): Promise<PropostaLocal> {
+  const [anamnese, gym, atual, anterior] = await Promise.all([
+    anamneseAtual(userId),
+    academiaAtiva(userId),
+    programaAtual(userId),
+    db.propostas.get(userId),
+  ])
+  // "Outra opção" numa proposta de fim de fase mantém o diagnóstico.
+  const fase = faseNova ?? (variante > 0 ? anterior?.fase : undefined)
   if (!anamnese || !gym || !podeGerarPrograma(anamnese.clearance_status)) {
     throw new Error('Faltam anamnese liberada ou academia ativa.')
   }
@@ -60,12 +74,13 @@ export async function gerarProposta(userId: string, catalogo: readonly Exercicio
     objetivo: anamnese.objetivo,
     dias_semana: r.contexto.dias_semana,
     minutos_sessao: r.contexto.minutos_sessao,
-    musculos_prioritarios: r.objetivo.musculos_prioritarios,
+    musculos_prioritarios: fase?.enfase ?? r.objetivo.musculos_prioritarios,
     conhecimento: conhecimentoDe(r),
     constraints: anamnese.constraints,
     equipamentos: gym.equipamentos,
     catalogo,
     anteriores: atual?.slots.map((s) => s.exercise_id),
+    travados: fase?.travados,
     variante,
   })
   const local: PropostaLocal = {
@@ -76,6 +91,7 @@ export async function gerarProposta(userId: string, catalogo: readonly Exercicio
     gym_id: gym.id,
     anamnese_id: anamnese.id,
     gerada_em: agora(),
+    ...(fase ? { fase } : {}),
   }
   await db.propostas.put(local)
   return local
@@ -153,6 +169,7 @@ export async function aprovarProposta(userId: string, catalogo: readonly Exercic
       trocas: Object.keys(local.trocas).length,
       gym_id: local.gym_id,
       anamnese_id: local.anamnese_id,
+      ...(local.fase ? { revisao_anterior: local.fase.revisao, travados_anteriores: local.fase.travados } : {}),
     },
     aprovado_em: t,
     created_at: t,
@@ -189,6 +206,11 @@ export async function aprovarProposta(userId: string, catalogo: readonly Exercic
       }
       await db.programs.add(programa)
       await enfileirarSync('programs', 'insert', { ...programa })
+    }
+    // A fase anterior termina quando a nova é aprovada.
+    if (atual && atual.mesociclo.status !== 'concluido') {
+      await db.mesocycles.update(atual.mesociclo.id, { status: 'concluido', updated_at: t })
+      await enfileirarSync('mesocycles', 'update', { id: atual.mesociclo.id, status: 'concluido', updated_at: t })
     }
     await db.mesocycles.add(mesociclo)
     await enfileirarSync('mesocycles', 'insert', { ...mesociclo })

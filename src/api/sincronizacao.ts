@@ -1,6 +1,6 @@
 import type { EntityTable } from 'dexie'
 import { supabase } from './supabase'
-import { db, type Anamnese, type Gym, type Measurement, type Mesocycle, type NutritionTarget, type Program, type Session, type SetLog, type Slot, type SyncOutboxItem } from '../db/schema'
+import { db, type Anamnese, type Gym, type Measurement, type Mesocycle, type NutritionTarget, type Program, type Intervention, type Session, type SetLog, type Slot, type SyncOutboxItem } from '../db/schema'
 import { processarFila, type ResultadoEnvio } from '../db/sync'
 
 /** Erro de fetch (sem rede) aparece como TypeError ou mensagem "Failed to fetch". */
@@ -42,7 +42,7 @@ export function enviarFila(): Promise<void> {
  */
 export async function baixarDados(userId: string): Promise<void> {
   if (!navigator.onLine) return
-  const [a, m, n, g, pr, me, sl, se, lg] = await Promise.all([
+  const [a, m, n, g, pr, me, sl, se, lg, iv] = await Promise.all([
     supabase.from('anamneses').select('id, profile_id, versao, respostas, clearance_status, constraints, nivel, objetivo, liberacao, data').eq('profile_id', userId),
     supabase.from('measurements').select('*').eq('profile_id', userId),
     supabase.from('nutrition_targets').select('*').eq('profile_id', userId),
@@ -52,6 +52,7 @@ export async function baixarDados(userId: string): Promise<void> {
     todas<Slot>('slots', userId),
     todas<Session>('sessions', userId),
     todas<SetLog>('set_logs', userId),
+    todas<Intervention>('interventions', userId),
   ])
   const num = <T extends object>(linhas: T[]) =>
     linhas.map((l) =>
@@ -65,7 +66,7 @@ export async function baixarDados(userId: string): Promise<void> {
       if (!local || Date.parse(remota.updated_at) >= Date.parse(local.updated_at)) await tabela.put(remota)
     }
   }
-  await db.transaction('rw', [db.anamneses, db.measurements, db.nutrition_targets, db.gyms, db.programs, db.mesocycles, db.slots, db.sessions, db.set_logs], async () => {
+  await db.transaction('rw', [db.anamneses, db.measurements, db.nutrition_targets, db.gyms, db.programs, db.mesocycles, db.slots, db.sessions, db.set_logs, db.interventions], async () => {
     if (a.data) await db.anamneses.bulkPut(a.data as Anamnese[])
     if (m.data) await db.measurements.bulkPut(num(m.data as Measurement[]))
     if (n.data) await db.nutrition_targets.bulkPut(num(n.data as NutritionTarget[]))
@@ -77,6 +78,7 @@ export async function baixarDados(userId: string): Promise<void> {
     await maisNovo(db.sessions, se)
     // Séries são append-only: a do servidor é igual à local, nada a resolver.
     if (lg) await db.set_logs.bulkPut(num(lg))
+    if (iv) await db.interventions.bulkPut(iv)
   })
 }
 

@@ -9,6 +9,7 @@ import type {
   Sexo,
 } from '../engine/anamnese'
 import type { PropostaMesociclo } from '../engine/builder'
+import type { DiagnosticoFase } from '../engine/revisao'
 import type { Esforco, Readiness, TipoCarga } from '../engine/progression'
 
 export type { Sexo }
@@ -150,6 +151,8 @@ export interface PropostaLocal {
   gym_id: string
   anamnese_id: string
   gerada_em: string
+  /** Proposta de próxima fase (seção 9): o diagnóstico e o que ele mudou na montagem. */
+  fase?: { revisao: DiagnosticoFase; travados: string[]; enfase: string[] }
 }
 
 export type StatusSessao = 'em_andamento' | 'concluida' | 'abandonada'
@@ -169,6 +172,8 @@ export interface Session {
   trocas: Record<string, string>
   /** "Como foi?" de cada exercício: slot_id → resposta. */
   esforcos: Record<string, Esforco>
+  /** 80 numa semana com séries reduzidas (gatilho D). Sessões antigas: ausente = 100. */
+  volume_pct?: number
   gym_id: string | null
   iniciada_em: string
   terminada_em: string | null
@@ -200,6 +205,27 @@ export interface SetLog {
   created_at: string
 }
 
+export type GatilhoPlato = 'A' | 'B' | 'C' | 'D'
+export type TipoIntervencao = 'faixa_reps' | 'trocar_exercicio' | 'mais_series' | 'semana_leve' | 'menos_series'
+
+/** Resposta a uma sugestão do motor (seção 8). Append-only. */
+export interface Intervention {
+  id: string
+  profile_id: string
+  mesocycle_id: string
+  slot_id: string | null
+  novo_slot_id: string | null
+  exercise_id: string | null
+  gatilho: GatilhoPlato
+  degrau: number | null
+  tipo: TipoIntervencao
+  status: 'aceita' | 'recusada'
+  titulo: string
+  motivo: string
+  dados: Record<string, unknown>
+  created_at: string
+}
+
 /** Fila de escrita para o Supabase. Enviada por src/db/sync.ts. */
 export interface SyncOutboxItem {
   id?: number
@@ -225,6 +251,7 @@ export class TreinoDB extends Dexie {
   propostas!: EntityTable<PropostaLocal, 'profile_id'>
   sessions!: EntityTable<Session, 'id'>
   set_logs!: EntityTable<SetLog, 'id'>
+  interventions!: EntityTable<Intervention, 'id'>
 
   constructor(nome = 'treino') {
     super(nome)
@@ -250,6 +277,9 @@ export class TreinoDB extends Dexie {
     this.version(5).stores({
       sessions: 'id, profile_id, mesocycle_id, [profile_id+status]',
       set_logs: 'id, session_id, profile_id, [profile_id+exercise_id]',
+    })
+    this.version(6).stores({
+      interventions: 'id, profile_id, mesocycle_id',
     })
   }
 }

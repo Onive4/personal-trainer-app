@@ -8,6 +8,7 @@ import { enviarFila } from '../../api/sincronizacao'
 import { hojeSP } from '../../ui/datas'
 import { academiaAtiva } from '../academias/registros'
 import { programaAtual, type ProgramaAtual } from '../programa/registros'
+import { leveDesde, volumePctAtual } from '../progresso/registros'
 
 const agora = () => new Date().toISOString()
 const enviar = () => void enviarFila().catch(() => {})
@@ -20,6 +21,8 @@ export async function sessaoEmAndamento(userId: string): Promise<Session | undef
 export interface Planejamento extends ProximoTreino {
   atual: ProgramaAtual
   nomesDias: string[]
+  /** 80 numa semana com séries reduzidas (sugestão aceita). */
+  volume_pct: number
 }
 
 /** Qual treino vem agora no bloco ativo. */
@@ -29,7 +32,8 @@ export async function planejamento(userId: string): Promise<Planejamento | undef
   const sessoes = await db.sessions.where('mesocycle_id').equals(atual.mesociclo.id).toArray()
   const dias = new Set(atual.slots.map((s) => s.dia)).size || atual.programa.dias_semana
   return {
-    ...proximoTreino(sessoes, dias, atual.mesociclo.semanas),
+    ...proximoTreino(sessoes, dias, atual.mesociclo.semanas, await leveDesde(atual.mesociclo.id)),
+    volume_pct: await volumePctAtual(atual.mesociclo.id, dias),
     atual,
     nomesDias: (atual.mesociclo.diagnostico.dias as string[] | undefined) ?? [],
   }
@@ -42,6 +46,8 @@ export async function iniciarSessao(
   const atual = await programaAtual(userId)
   if (!atual) throw new Error('Sem treino aprovado.')
   const gym = await academiaAtiva(userId)
+  const dias = new Set(atual.slots.map((s) => s.dia)).size || atual.programa.dias_semana
+  const volume_pct = await volumePctAtual(atual.mesociclo.id, dias)
   const t = agora()
   const sessao: Session = {
     id: crypto.randomUUID(),
@@ -55,6 +61,7 @@ export async function iniciarSessao(
     status: 'em_andamento',
     trocas: {},
     esforcos: {},
+    volume_pct,
     gym_id: gym?.id ?? null,
     iniciada_em: t,
     terminada_em: null,

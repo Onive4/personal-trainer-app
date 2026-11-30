@@ -94,6 +94,13 @@ As variáveis `VITE_SUPABASE_*` entram no build a partir do `.env.local`.
 - [ ] Os dois programas aparecem no Supabase (`programs`, `mesocycles`, `slots`) e são diferentes
 - [x] Cenários 1 e 2 da especificação passam (testes do motor)
 
+## Critério de pronto do M5
+
+- [x] Cenários 4, 5 e 6 da especificação passam (`src/engine/__tests__/m5.test.ts`)
+- [x] Platô simulado no navegador gera a sugestão certa, com motivo; aceitar troca o slot; fim da fase leva à próxima
+- [x] RLS de `interventions` conferida: cada um só vê e grava as próprias; sem alteração nem exclusão
+- [ ] Ver o peso sugerido ("Hoje: …") aparecer no segundo treino de cada exercício — Raphael e Julyana
+
 ## Critério de pronto do M4
 
 - [x] Fazer um treino inteiro em modo avião e ver as séries chegarem ao Supabase quando o sinal voltar (Raphael, 30/11: 1 sessão, 8 séries com 2 correções)

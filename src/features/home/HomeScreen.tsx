@@ -7,6 +7,8 @@ import { ROTULO_NIVEL, ROTULO_OBJETIVO } from '../anamnese/rotulos'
 import { academiaAtiva } from '../academias/registros'
 import { programaAtual } from '../programa/registros'
 import { planejamento, sessaoEmAndamento } from '../sessao/registros'
+import { sugestoesAtuais } from '../progresso/registros'
+import { useCatalogo } from '../exercicios/useCatalogo'
 
 interface Props {
   userId: string
@@ -18,6 +20,12 @@ interface Props {
 }
 
 export function HomeScreen({ userId, email, nomeDaSessao, online, onIr, onSair }: Props) {
+  const catalogo = useCatalogo()
+  const sugestoes = useLiveQuery(async () => {
+    if (!catalogo) return []
+    await Promise.all([db.interventions.count(), db.set_logs.count(), db.sessions.count()])
+    return (await sugestoesAtuais(userId, catalogo))?.lista ?? []
+  }, [userId, catalogo])
   // A tela lê do Dexie; a rede só atualiza o espelho em segundo plano.
   const dados = useLiveQuery(async () => {
     const [perfil, anamnese, meta, medida, rascunho, pendentes, gym, programa, proposta, emAndamento, plano] = await Promise.all([
@@ -72,7 +80,38 @@ export function HomeScreen({ userId, email, nomeDaSessao, online, onIr, onSair }
         </section>
       )}
 
-      {anamnese && anamnese.clearance_status !== 'orientar_avaliacao' && dados?.plano && (
+      {anamnese && dados?.plano?.faseConcluida && !dados.emAndamento && (
+        <section className="flex flex-col gap-3 rounded-2xl bg-sky-500 p-4 text-black">
+          <div>
+            <p className="text-sm font-medium">Fase concluída!</p>
+            <p className="text-xl font-bold">Veja como foi e monte a próxima</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onIr('/progresso/fase')}
+            className="min-h-14 rounded-xl bg-black text-lg font-bold text-white active:bg-neutral-800"
+          >
+            Ver resultado
+          </button>
+          <button type="button" onClick={() => onIr('/treino')} className="min-h-12 text-sm font-medium underline underline-offset-2">
+            Treinar mais uma vez antes
+          </button>
+        </section>
+      )}
+
+      {!!sugestoes?.length && !dados?.emAndamento && !dados?.plano?.faseConcluida && (
+        <button
+          type="button"
+          onClick={() => onIr('/progresso/sugestoes')}
+          className="flex flex-col gap-1 rounded-2xl border border-orange-500 bg-neutral-900 p-4 text-left active:bg-neutral-800"
+        >
+          <span className="text-sm text-orange-300">O app tem {sugestoes.length === 1 ? 'uma sugestão' : `${sugestoes.length} sugestões`}</span>
+          <span className="text-lg font-semibold">{sugestoes[0]!.titulo}</span>
+          <span className="text-sm text-neutral-400">Nada muda sem você aceitar.</span>
+        </button>
+      )}
+
+      {anamnese && anamnese.clearance_status !== 'orientar_avaliacao' && dados?.plano && (!dados.plano.faseConcluida || dados.emAndamento) && (
         <section className="flex flex-col gap-3 rounded-2xl bg-orange-500 p-4 text-black">
           <div>
             <p className="text-sm font-medium">{dados.emAndamento ? 'Treino em andamento' : 'Treino de hoje'}</p>

@@ -116,21 +116,43 @@ export interface ProximoTreino {
  * O próximo treino segue a sequência dos dias; a semana avança a cada volta
  * completa. Faltou um dia? A sequência continua de onde parou, sem castigo.
  */
-export function proximoTreino(sessoes: readonly SessaoFeita[], diasSemana: number, semanas: number): ProximoTreino {
+export function proximoTreino(
+  sessoes: readonly SessaoFeita[],
+  diasSemana: number,
+  semanas: number,
+  /** Semana leve adiantada (gatilho B ou degrau 4): a partir dessa data, as sessões são leves. */
+  leveDesde?: string | null,
+): ProximoTreino {
   const feitas = sessoes.filter((s) => s.status === 'concluida').sort((a, b) => a.iniciada_em.localeCompare(b.iniciada_em))
   const ultima = feitas.at(-1)
+  const dia = ultima ? (ultima.dia % diasSemana) + 1 : 1
+  if (leveDesde) {
+    // Uma volta completa de treinos leves e a fase termina.
+    const leves = feitas.filter((s) => s.iniciada_em >= leveDesde).length
+    return { dia, semana: semanas, faseConcluida: leves >= diasSemana }
+  }
   return {
-    dia: ultima ? (ultima.dia % diasSemana) + 1 : 1,
+    dia,
     semana: Math.min(semanas, Math.floor(feitas.length / diasSemana) + 1),
     faseConcluida: feitas.length >= diasSemana * semanas,
   }
 }
 
+/** Slots em vigor: os que foram substituídos por um ajuste aceito saem. */
+export function slotsVigentes<T extends { id: string; substituiu_slot_id: string | null }>(slots: readonly T[]): T[] {
+  const substituidos = new Set(slots.map((s) => s.substituiu_slot_id).filter((x): x is string => !!x))
+  return slots.filter((s) => !substituidos.has(s.id))
+}
+
 export const ehSemanaLeve = (semana: number, semanas: number) => semana === semanas
 
-/** Na semana leve, metade das séries (seção 7, rampa de esforço). */
-export function seriesNaSemana(seriesAlvo: number, semana: number, semanas: number): number {
-  return ehSemanaLeve(semana, semanas) ? Math.max(1, Math.ceil(seriesAlvo / 2)) : seriesAlvo
+/**
+ * Na semana leve, metade das séries (seção 7, rampa de esforço). Numa semana
+ * com séries reduzidas (gatilho D, volume_pct 80), 20% a menos.
+ */
+export function seriesNaSemana(seriesAlvo: number, semana: number, semanas: number, volumePct = 100): number {
+  if (ehSemanaLeve(semana, semanas)) return Math.max(1, Math.ceil(seriesAlvo / 2))
+  return volumePct < 100 ? Math.max(1, Math.round((seriesAlvo * volumePct) / 100)) : seriesAlvo
 }
 
 /** Sobra de repetições pedida na semana (rir_semana do slot). */
@@ -155,6 +177,145 @@ export function descansoSegundos(tipo: string): number {
 
 const arredondar = (n: number, passo: number) => Math.max(0, Math.round(n / passo) * passo)
 
+const INFERIORES = new Set(['quadriceps', 'posterior_de_coxa', 'gluteos', 'panturrilha', 'adutores', 'abdutores'])
+export type Regiao = 'superior' | 'inferior'
+export const regiaoDe = (musculo: string): Regiao => (INFERIORES.has(musculo) ? 'inferior' : 'superior')
+
+/** Um treino em que o exercício foi feito: as séries que valeram e o "Como foi?". */
+export interface TreinoDoExercicio {
+  session_id: string
+  iniciada_em: string
+  semana: number
+  leve: boolean
+  esforco: Esforco | null
+  series: SerieBase[]
+}
+
+export type AcaoProgressao = 'subir' | 'mais_reps' | 'manter' | 'reduzir' | 'dificultar'
+
+export interface SugestaoProgressao {
+  acao: AcaoProgressao
+  tipo_carga: TipoCarga
+  carga: number | null
+  placas: number | null
+  reps: number
+  /** "Hoje: 14 kg (+2 kg)": curto, para a tela da academia. */
+  titulo: string
+  /** Por quê, em uma frase. */
+  motivo: string
+}
+
+/** Quanto sobe: halteres e parte de cima +2 kg; pernas com barra ou máquina +4 kg; pesos leves +1 kg; placas +1. */
+export function incremento(tipo: TipoCarga, carga: number, regiao: Regiao, equipamento: string): number {
+  if (tipo === 'placas') return 1
+  if (carga < 8) return 1
+  return regiao === 'inferior' && !equipamento.includes('halteres') ? 4 : 2
+}
+
+const fmt = (n: number) => String(Math.round(n * 100) / 100).replace('.', ',')
+const unidade = (tipo: TipoCarga, n: number) => (tipo === 'placas' ? `${fmt(n)} ${n === 1 ? 'placa' : 'placas'}` : `${fmt(n)} kg`)
+
+/**
+ * Dupla progressão por exercício, olhando o último treino fora da semana leve
+ * (seção 7, adaptada ao "Como foi?"):
+ * - todas as séries no topo da faixa e não foi "Pesado" → sobe o peso e volta ao mínimo;
+ * - chegou ao topo mas achou pesado → repete o peso;
+ * - dentro da faixa → mesmo peso, +1 repetição;
+ * - abaixo do mínimo → mantém; se repetir no treino seguinte, baixa ~10%.
+ * null quando ainda não há histórico (primeira vez) ou é aeróbico.
+ */
+export function proximaCarga(p: {
+  rep_min: number
+  rep_max: number
+  series_alvo: number
+  regiao: Regiao
+  equipamento: string
+  historico: readonly TreinoDoExercicio[]
+}): SugestaoProgressao | null {
+  const normais = p.historico.filter((t) => !t.leve && t.series.length > 0)
+  const ult = normais.at(-1)
+  if (!ult) return null
+  const tipo = ult.series.at(-1)!.tipo_carga
+  if (tipo === 'tempo') return null
+  const series = ult.series.filter((s) => s.tipo_carga === tipo)
+  const comPeso = tipo === 'kg' || tipo === 'placas'
+  const pesoDe = (s: SerieBase) => (tipo === 'kg' ? (s.carga ?? 0) : (s.placas ?? 0))
+  const peso = comPeso ? Math.max(...series.map(pesoDe)) : 0
+  const trabalho = comPeso ? series.filter((s) => pesoDe(s) === peso) : series
+  const reps = trabalho.map((s) => s.reps ?? 0)
+  const noTopo = trabalho.length >= p.series_alvo && reps.every((r) => r >= p.rep_max)
+  const abaixo = reps.some((r) => r < p.rep_min)
+  const base = { tipo_carga: tipo, carga: tipo === 'kg' ? peso : null, placas: tipo === 'placas' ? peso : null }
+  const com = (novo: number) => ({ carga: tipo === 'kg' ? novo : null, placas: tipo === 'placas' ? novo : null })
+
+  if (noTopo && ult.esforco !== 'pesado') {
+    if (!comPeso) {
+      return {
+        ...base,
+        acao: 'dificultar',
+        reps: p.rep_max,
+        titulo: 'Hoje: deixe mais difícil',
+        motivo: `Você fez ${p.rep_max} repetições em todas as séries. Faça o movimento mais devagar ou acrescente uma série.`,
+      }
+    }
+    const inc = incremento(tipo, peso, p.regiao, p.equipamento)
+    const menor = Math.min(...reps)
+    const feitas = reps.every((r) => r === menor) ? `${menor}` : `pelo menos ${menor}`
+    return {
+      ...base,
+      ...com(peso + inc),
+      acao: 'subir',
+      reps: p.rep_min,
+      titulo: `Hoje: ${unidade(tipo, peso + inc)} (+${unidade(tipo, inc)})`,
+      motivo: `Da última vez você fez ${feitas} repetições com ${unidade(tipo, peso)} em todas as séries, ${menor > p.rep_max ? 'acima do' : 'o'} máximo da faixa de ${p.rep_min} a ${p.rep_max}. Suba o peso e comece pelas ${p.rep_min}.`,
+    }
+  }
+  if (noTopo) {
+    return {
+      ...base,
+      acao: 'manter',
+      reps: p.rep_max,
+      titulo: comPeso ? `Hoje: mantenha ${unidade(tipo, peso)}` : 'Hoje: repita',
+      motivo: `Você chegou a ${p.rep_max} repetições, mas achou pesado. Repita o mesmo peso mais uma vez antes de subir.`,
+    }
+  }
+  if (abaixo) {
+    const anterior = normais.at(-2)
+    const anteriorAbaixo =
+      !!anterior &&
+      anterior.series
+        .filter((s) => s.tipo_carga === tipo && (!comPeso || pesoDe(s) === peso))
+        .some((s) => (s.reps ?? 0) < p.rep_min)
+    if (anteriorAbaixo && comPeso) {
+      const passo = tipo === 'placas' || peso >= 10 ? 1 : 0.5
+      const novo = Math.max(passo, Math.min(peso - passo, Math.round((peso * 0.9) / passo) * passo))
+      return {
+        ...base,
+        ...com(novo),
+        acao: 'reduzir',
+        reps: p.rep_min,
+        titulo: `Hoje: ${unidade(tipo, novo)} (um pouco menos)`,
+        motivo: `Duas vezes seguidas ficou abaixo de ${p.rep_min} repetições com esse peso. Baixe um pouco para fazer o movimento bem e voltar a evoluir.`,
+      }
+    }
+    return {
+      ...base,
+      acao: 'manter',
+      reps: p.rep_min,
+      titulo: comPeso ? `Hoje: mantenha ${unidade(tipo, peso)}` : 'Hoje: repita',
+      motivo: `Da última vez ficou abaixo de ${p.rep_min} repetições. Mantenha e tente chegar a ${p.rep_min} em todas as séries.`,
+    }
+  }
+  const alvo = Math.min(p.rep_max, Math.min(...reps) + 1)
+  return {
+    ...base,
+    acao: 'mais_reps',
+    reps: alvo,
+    titulo: comPeso ? `Hoje: ${unidade(tipo, peso)}, tente ${alvo} repetições` : `Hoje: tente ${alvo} repetições`,
+    motivo: `Você está dentro da faixa de ${p.rep_min} a ${p.rep_max}. Faça uma repetição a mais em cada série; ao chegar a ${p.rep_max} em todas, o peso sobe.`,
+  }
+}
+
 export interface Sugestao {
   carga: number | null
   placas: number | null
@@ -173,10 +334,15 @@ export function sugestaoSerie(p: {
   repMin: number
   minutosAlvo: number | null
   semanaLeve: boolean
+  /** Sugestão da dupla progressão para hoje: vale para todas as séries (fora da semana leve). */
+  progressao?: SugestaoProgressao | null
 }): Sugestao {
   const anterior = p.feitasHoje.at(-1)
   if (anterior) {
     return { carga: anterior.carga, placas: anterior.placas, reps: anterior.reps ?? p.repMin, minutos: anterior.minutos ?? p.minutosAlvo }
+  }
+  if (p.progressao && !p.semanaLeve) {
+    return { carga: p.progressao.carga, placas: p.progressao.placas, reps: p.progressao.reps, minutos: p.minutosAlvo }
   }
   const base = p.ultimaVez.find((s) => s.serie_num === p.serieNum) ?? p.ultimaVez.at(-1)
   if (base) {

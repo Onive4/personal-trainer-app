@@ -60,9 +60,16 @@ export function InicioTreinoScreen({ userId, onVoltar, onIr }: Props) {
         {semanaLeve ? ' · semana leve: menos séries e peso menor, para recuperar' : ''}
       </p>
       {plano.faseConcluida && (
-        <p className="rounded-xl border border-sky-900 p-3 text-sm text-sky-200">
-          Você completou todas as semanas desta fase. A revisão automática chega na próxima versão do app; até lá, pode
-          continuar treinando ou montar um treino novo.
+        <section className="flex flex-col gap-2 rounded-xl border border-sky-900 p-3 text-sm text-sky-200">
+          <p>Você completou esta fase. Veja como foi e a proposta da próxima; se preferir, pode treinar mais uma vez antes.</p>
+          <Button variante="secundario" onClick={() => onIr('/progresso/fase')}>
+            Ver como foi a fase
+          </Button>
+        </section>
+      )}
+      {!plano.faseConcluida && plano.volume_pct < 100 && (
+        <p className="rounded-xl border border-amber-800 p-3 text-sm text-amber-200">
+          Semana com menos séries: o app tirou 1 de cada 5 séries para você recuperar, como você aceitou.
         </p>
       )}
 

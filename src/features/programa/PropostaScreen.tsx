@@ -81,6 +81,23 @@ export function PropostaScreen({ userId, onVoltar, onAprovado, onAbrirExercicio 
         </p>
       ))}
 
+      {local.fase && (
+        <section className="flex flex-col gap-2 rounded-2xl border border-sky-800 p-4 text-sm">
+          <p className="font-semibold">Montado a partir da fase que terminou</p>
+          {local.fase.revisao.frases.map((f) => (
+            <p key={f} className="text-neutral-300">
+              {f}
+            </p>
+          ))}
+          {local.fase.travados.length > 0 && (
+            <p className="text-neutral-300">
+              Exercícios que travaram e o app evita repetir:{' '}
+              {local.fase.travados.map((s) => porSlug.get(s)?.nome_pt ?? s).join(', ')}.
+            </p>
+          )}
+        </section>
+      )}
+
       <PorQue frases={proposta.explicacao} />
 
       <p className="text-sm text-neutral-400">Não conhece algum aparelho? Toque nele para ver como fazer, ou em "Trocar".</p>

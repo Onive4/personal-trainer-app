@@ -5,6 +5,7 @@ import {
   ehSemanaLeve,
   seriesNaSemana,
   seriesValidas,
+  slotsVigentes,
   sugestaoSerie,
   tipoCargaPadrao,
   type Esforco,
@@ -17,6 +18,7 @@ import { useCatalogo } from '../exercicios/useCatalogo'
 import { anamneseAtual } from '../perfil/registros'
 import { academiaAtiva } from '../academias/registros'
 import { BarraDescanso, useDescanso, useTelaAcesa } from './Descanso'
+import { progressaoDoExercicio } from '../progresso/registros'
 import { avaliarExercicio, desfazerSerie, registrarSerie, terminarSessao, trocarHoje, ultimasVezes } from './registros'
 import { textoSerie } from './rotulos'
 
@@ -61,11 +63,18 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
       anamneseAtual(sessao.profile_id),
       academiaAtiva(sessao.profile_id),
     ])
-    const slots = slotsMeso.filter((s) => s.dia === sessao.dia).sort((a, b) => a.ordem - b.ordem)
+    const slots = slotsVigentes(slotsMeso)
+      .filter((s) => s.dia === sessao.dia)
+      .sort((a, b) => a.ordem - b.ordem)
     const exercicios = slots.map((s) => sessao.trocas[s.id] ?? s.exercise_id)
     const ultimas = await ultimasVezes(sessao.profile_id, exercicios, sessao.id)
-    return { meso, slots, logs, ultimas, anamnese, gym }
-  }, [sessao])
+    const progressoes = new Map(
+      await Promise.all(
+        slots.map(async (s) => [s.id, await progressaoDoExercicio(sessao.profile_id, s, porSlug.get(sessao.trocas[s.id] ?? s.exercise_id), sessao.id)] as const),
+      ),
+    )
+    return { meso, slots, logs, ultimas, progressoes, anamnese, gym }
+  }, [sessao, porSlug])
 
   const [escolhido, setEscolhido] = useState<number | null>(null)
   const [tipos, setTipos] = useState<Record<string, TipoCarga>>({})
@@ -80,14 +89,14 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
   const [gravando, setGravando] = useState(false)
 
   if (!dados || !catalogo) return null
-  const { meso, slots, logs, ultimas } = dados
+  const { meso, slots, logs, ultimas, progressoes } = dados
   const semanas = meso?.semanas ?? 6
   const leve = ehSemanaLeve(sessao.semana, semanas)
   const nomeDia = (meso?.diagnostico.dias as string[] | undefined)?.[sessao.dia - 1]
   const validas = seriesValidas(logs)
   const esforcos = sessao.esforcos ?? {}
 
-  const planejadas = (s: Slot) => (s.tipo === 'aerobico' ? 1 : seriesNaSemana(s.series_alvo, sessao.semana, semanas))
+  const planejadas = (s: Slot) => (s.tipo === 'aerobico' ? 1 : seriesNaSemana(s.series_alvo, sessao.semana, semanas, sessao.volume_pct ?? 100))
   const feitasDe = (s: Slot) => validas.filter((l) => l.slot_id === s.id).sort((a, b) => a.serie_num - b.serie_num)
   const completo = (s: Slot) => feitasDe(s).length >= planejadas(s)
   const faltam = slots.reduce((t, s) => t + Math.max(0, planejadas(s) - feitasDe(s).length), 0)
@@ -140,6 +149,8 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
       ultima.at(-1)?.tipo_carga ??
       tipoCargaPadrao(ex?.equipamento ?? '', ex?.padrao_movimento ?? ''))
   const ultimaMesmoTipo = ultima.filter((l) => l.tipo_carga === tipo)
+  const progressao = progressoes.get(slot.id)
+  const progressaoHoje = progressao && progressao.tipo_carga === tipo && !leve ? progressao : null
   const comPeso = tipo === 'kg' || tipo === 'placas'
 
   // Valores do editor aberto: a série que está sendo corrigida, ou a próxima.
@@ -154,6 +165,7 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
         repMin: slot.rep_min,
         minutosAlvo: slot.minutos,
         semanaLeve: leve,
+        progressao: progressaoHoje,
       })
   const v = edicao?.chave === chave ? edicao.v : sugerido
   const mudar = (campos: Partial<Valores>) => setEdicao({ chave, v: { ...v, ...campos } })
@@ -345,6 +357,12 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
                 {leve && ' · hoje, use cerca de 70% desse peso'}
               </p>
             ) : null}
+            {progressaoHoje && (
+              <div className="rounded-xl border border-emerald-800 bg-emerald-950/40 p-3">
+                <p className="font-semibold text-emerald-300">{progressaoHoje.titulo}</p>
+                <p className="text-sm text-neutral-300">{progressaoHoje.motivo}</p>
+              </div>
+            )}
             <div>
               {ultimaMesmoTipo.length === 0 && feitas.length === 0 ? (
                 <p className="text-sm font-semibold text-neutral-200">

@@ -8,6 +8,9 @@ import { db, type Slot, type SyncOutboxItem } from '../db/schema'
 import { processarFila, type ResultadoEnvio } from '../db/sync'
 import { seriesValidas } from '../engine/progression'
 import { desfazerSerie, iniciarSessao, planejamento, registrarSerie, terminarSessao } from '../features/sessao/registros'
+import { responderSugestao } from '../features/progresso/registros'
+import { programaAtual } from '../features/programa/registros'
+import type { SugestaoMotor } from '../engine/plateau'
 
 const U = 'user-1'
 const t0 = '2026-11-01T10:00:00.000Z'
@@ -125,5 +128,40 @@ describe('treino inteiro em modo avião', () => {
     await srv.enviar(itens)
     await srv.enviar(itens) // o app caiu antes de apagar a fila
     expect(srv.tabelas('set_logs').size).toBe(1)
+  })
+})
+
+describe('sugestões aceitas (M5)', () => {
+  const sug = (p: Partial<SugestaoMotor>): SugestaoMotor => ({
+    chave: 'A|slot-1', gatilho: 'A', degrau: 1, tipo: 'faixa_reps', slot_id: 'slot-1', exercise_id: 'ex-1',
+    titulo: 'Supino: mudar as repetições', motivo: 'Travou.', dados: { rep_min: 5, rep_max: 8 }, ...p,
+  })
+  it('aceitar troca a faixa com um slot novo, sem editar o antigo', async () => {
+    const meso = (await db.mesocycles.get('meso-1'))!
+    await responderSugestao(U, meso, sug({}), true, [])
+    const atual = (await programaAtual(U))!
+    const dia1 = atual.slots.filter((s) => s.dia === 1)
+    expect(dia1.map((s) => [s.ordem, s.rep_min, s.rep_max])).toEqual([[1, 5, 8], [2, 8, 12]])
+    expect((await db.slots.get('slot-1'))?.rep_min).toBe(8)
+    const fila = (await db.sync_outbox.toArray()).map((i) => i.tabela)
+    expect(fila).toEqual(['slots', 'interventions'])
+  })
+  it('recusar só grava a resposta', async () => {
+    const meso = (await db.mesocycles.get('meso-1'))!
+    await responderSugestao(U, meso, sug({}), false, [])
+    expect((await programaAtual(U))!.slots).toHaveLength(3)
+    expect((await db.interventions.toArray())[0]?.status).toBe('recusada')
+  })
+  it('menos séries vale por uma volta; semana leve adiantada encerra a fase depois de uma volta', async () => {
+    const meso = (await db.mesocycles.get('meso-1'))!
+    await responderSugestao(U, meso, sug({ chave: 'D|', gatilho: 'D', degrau: null, tipo: 'menos_series', slot_id: null, dados: { volume_pct: 80 } }), true, [])
+    expect((await planejamento(U))?.volume_pct).toBe(80)
+    const s1 = await iniciarSessao(U, { dia: 1, semana: 1, readiness: null })
+    expect(s1.volume_pct).toBe(80)
+    await terminarSessao(s1)
+    await responderSugestao(U, meso, sug({ chave: 'B|', gatilho: 'B', degrau: null, tipo: 'semana_leve', slot_id: null, dados: {} }), true, [])
+    expect(await planejamento(U)).toMatchObject({ semana: 6, faseConcluida: false })
+    for (const dia of [2, 1]) await terminarSessao(await iniciarSessao(U, { dia, semana: 6, readiness: null }))
+    expect((await planejamento(U))?.faseConcluida).toBe(true)
   })
 })
