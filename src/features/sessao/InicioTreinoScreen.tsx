@@ -1,0 +1,127 @@
+import { useState } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { prontidaoBaixa, type Readiness } from '../../engine/progression'
+import { Button } from '../../ui/Button'
+import { Tela } from '../../ui/Tela'
+import { iniciarSessao, planejamento } from './registros'
+import { PERGUNTAS_PRONTIDAO } from './rotulos'
+
+interface Props {
+  userId: string
+  onVoltar: () => void
+  onIr: (caminho: string, substituir?: boolean) => void
+}
+
+/** Escolha do dia e "Como você está hoje?". */
+export function InicioTreinoScreen({ userId, onVoltar, onIr }: Props) {
+  const plano = useLiveQuery(() => planejamento(userId), [userId])
+  const [dia, setDia] = useState<number | null>(null)
+  const [respostas, setRespostas] = useState<Partial<Readiness>>({})
+  const [iniciando, setIniciando] = useState(false)
+
+  if (plano === undefined) return null
+  if (!plano) {
+    return (
+      <Tela titulo="Treino de hoje" onVoltar={onVoltar}>
+        <p className="text-neutral-300">Você ainda não tem um treino. Monte o seu primeiro.</p>
+        <Button onClick={() => onIr('/programa')}>Ver treino</Button>
+      </Tela>
+    )
+  }
+
+  const dias = [...new Set(plano.atual.slots.map((s) => s.dia))].sort((a, b) => a - b)
+  const escolhido = dia ?? plano.dia
+  const completa = PERGUNTAS_PRONTIDAO.every((p) => respostas[p.chave] !== undefined)
+  const readiness = completa ? (respostas as Readiness) : null
+  const semanaLeve = plano.semana === plano.atual.mesociclo.semanas
+
+  const comecar = async () => {
+    setIniciando(true)
+    try {
+      await iniciarSessao(userId, { dia: escolhido, semana: plano.semana, readiness })
+      onIr('/treino', true)
+    } finally {
+      setIniciando(false)
+    }
+  }
+
+  return (
+    <Tela
+      titulo="Treino de hoje"
+      onVoltar={onVoltar}
+      rodape={
+        <Button onClick={() => void comecar()} disabled={iniciando}>
+          Começar treino
+        </Button>
+      }
+    >
+      <p className="text-neutral-300">
+        Semana {plano.semana} de {plano.atual.mesociclo.semanas}
+        {semanaLeve ? ' · semana leve: menos séries e peso menor, para recuperar' : ''}
+      </p>
+      {plano.faseConcluida && (
+        <p className="rounded-xl border border-sky-900 p-3 text-sm text-sky-200">
+          Você completou todas as semanas desta fase. A revisão automática chega na próxima versão do app; até lá, pode
+          continuar treinando ou montar um treino novo.
+        </p>
+      )}
+
+      <section className="flex flex-col gap-2">
+        <h2 className="font-semibold">Qual treino?</h2>
+        {dias.map((d) => (
+          <button
+            key={d}
+            type="button"
+            onClick={() => setDia(d)}
+            className={`flex min-h-12 items-center justify-between rounded-xl border px-4 text-left ${
+              d === escolhido ? 'border-orange-500 bg-orange-500/10' : 'border-neutral-800'
+            }`}
+          >
+            <span>
+              Treino {d}
+              {plano.nomesDias[d - 1] ? ` · ${plano.nomesDias[d - 1]}` : ''}
+            </span>
+            {d === plano.dia && <span className="text-sm text-orange-300">o próximo</span>}
+          </button>
+        ))}
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <div>
+          <h2 className="font-semibold">Como você está hoje?</h2>
+          <p className="text-sm text-neutral-400">Três toques, se quiser. Ajuda o app a entender sua recuperação.</p>
+        </div>
+        {PERGUNTAS_PRONTIDAO.map((p) => (
+          <div key={p.chave} className="flex flex-col gap-1">
+            <p className="text-sm">{p.titulo}</p>
+            <div className="grid grid-cols-5 gap-1">
+              {[1, 2, 3, 4, 5].map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  aria-label={`${p.titulo}: ${v} de 5`}
+                  onClick={() => setRespostas({ ...respostas, [p.chave]: v })}
+                  className={`min-h-12 rounded-xl text-lg font-semibold ${
+                    respostas[p.chave] === v ? 'bg-orange-500 text-black' : 'bg-neutral-900 active:bg-neutral-800'
+                  }`}
+                >
+                  {v}
+                </button>
+              ))}
+            </div>
+            <div className="flex justify-between text-xs text-neutral-500">
+              <span>{p.ruim}</span>
+              <span>{p.bom}</span>
+            </div>
+          </div>
+        ))}
+        {prontidaoBaixa(readiness) && (
+          <p className="rounded-xl border border-amber-800 p-3 text-sm text-amber-200">
+            Dia pesado. Tudo bem fazer menos hoje: se precisar, faça só as primeiras séries de cada exercício ou use um
+            peso um pouco menor.
+          </p>
+        )}
+      </section>
+    </Tela>
+  )
+}

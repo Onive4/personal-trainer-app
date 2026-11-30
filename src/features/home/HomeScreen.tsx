@@ -6,6 +6,7 @@ import { anamneseAtual, metaAtual, ultimaMedida } from '../perfil/registros'
 import { ROTULO_NIVEL, ROTULO_OBJETIVO } from '../anamnese/rotulos'
 import { academiaAtiva } from '../academias/registros'
 import { programaAtual } from '../programa/registros'
+import { planejamento, sessaoEmAndamento } from '../sessao/registros'
 
 interface Props {
   userId: string
@@ -19,7 +20,7 @@ interface Props {
 export function HomeScreen({ userId, email, nomeDaSessao, online, onIr, onSair }: Props) {
   // A tela lê do Dexie; a rede só atualiza o espelho em segundo plano.
   const dados = useLiveQuery(async () => {
-    const [perfil, anamnese, meta, medida, rascunho, pendentes, gym, programa, proposta] = await Promise.all([
+    const [perfil, anamnese, meta, medida, rascunho, pendentes, gym, programa, proposta, emAndamento, plano] = await Promise.all([
       db.profiles.get(userId),
       anamneseAtual(userId),
       metaAtual(userId),
@@ -29,8 +30,10 @@ export function HomeScreen({ userId, email, nomeDaSessao, online, onIr, onSair }
       academiaAtiva(userId),
       programaAtual(userId),
       db.propostas.get(userId),
+      sessaoEmAndamento(userId),
+      planejamento(userId),
     ])
-    return { perfil, anamnese, meta, medida, rascunho, pendentes, gym, programa, proposta }
+    return { perfil, anamnese, meta, medida, rascunho, pendentes, gym, programa, proposta, emAndamento, plano }
   }, [userId])
 
   // Perfil local primeiro; na primeira abertura, o nome que veio no login.
@@ -66,6 +69,30 @@ export function HomeScreen({ userId, email, nomeDaSessao, online, onIr, onSair }
           <h2 className="text-lg font-semibold">Avaliação médica recomendada</h2>
           <p className="text-neutral-300">O treino fica bloqueado até você registrar a liberação.</p>
           <Button onClick={() => onIr('/avaliacao')}>Ver detalhes</Button>
+        </section>
+      )}
+
+      {anamnese && anamnese.clearance_status !== 'orientar_avaliacao' && dados?.plano && (
+        <section className="flex flex-col gap-3 rounded-2xl bg-orange-500 p-4 text-black">
+          <div>
+            <p className="text-sm font-medium">{dados.emAndamento ? 'Treino em andamento' : 'Treino de hoje'}</p>
+            <p className="text-xl font-bold">
+              Treino {dados.emAndamento?.dia ?? dados.plano.dia}
+              {dados.plano.nomesDias[(dados.emAndamento?.dia ?? dados.plano.dia) - 1]
+                ? ` · ${dados.plano.nomesDias[(dados.emAndamento?.dia ?? dados.plano.dia) - 1]}`
+                : ''}
+            </p>
+            <p className="text-sm">
+              Semana {dados.emAndamento?.semana ?? dados.plano.semana} de {dados.plano.atual.mesociclo.semanas}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onIr('/treino')}
+            className="min-h-14 rounded-xl bg-black text-lg font-bold text-white active:bg-neutral-800"
+          >
+            {dados.emAndamento ? 'Continuar treino' : 'Começar'}
+          </button>
         </section>
       )}
 

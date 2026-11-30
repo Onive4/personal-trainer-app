@@ -9,6 +9,7 @@ import type {
   Sexo,
 } from '../engine/anamnese'
 import type { PropostaMesociclo } from '../engine/builder'
+import type { Esforco, Readiness, TipoCarga } from '../engine/progression'
 
 export type { Sexo }
 
@@ -151,6 +152,54 @@ export interface PropostaLocal {
   gerada_em: string
 }
 
+export type StatusSessao = 'em_andamento' | 'concluida' | 'abandonada'
+
+/** Um treino feito (ou em andamento). Editável: readiness, status, trocas, terminada_em. */
+export interface Session {
+  id: string
+  mesocycle_id: string
+  profile_id: string
+  dia: number
+  semana: number
+  data_prevista: string | null
+  data_realizada: string // AAAA-MM-DD
+  readiness: Readiness | null
+  status: StatusSessao
+  /** Troca só desta sessão: slot_id → slug. */
+  trocas: Record<string, string>
+  /** "Como foi?" de cada exercício: slot_id → resposta. */
+  esforcos: Record<string, Esforco>
+  gym_id: string | null
+  iniciada_em: string
+  terminada_em: string | null
+  created_at: string
+  updated_at: string
+}
+
+/** Série registrada. Append-only: correção = registro novo com substitui_id. */
+export interface SetLog {
+  id: string
+  session_id: string
+  profile_id: string
+  slot_id: string | null
+  exercise_id: string
+  serie_num: number
+  tipo_carga: TipoCarga
+  carga: number | null
+  placas: number | null
+  reps: number | null
+  rir: number | null
+  minutos: number | null
+  e1rm: number | null
+  recorde: boolean
+  gym_id: string | null
+  maquina_label: string | null
+  observacao: string | null
+  substitui_id: string | null
+  anulada: boolean
+  created_at: string
+}
+
 /** Fila de escrita para o Supabase. Enviada por src/db/sync.ts. */
 export interface SyncOutboxItem {
   id?: number
@@ -174,6 +223,8 @@ export class TreinoDB extends Dexie {
   mesocycles!: EntityTable<Mesocycle, 'id'>
   slots!: EntityTable<Slot, 'id'>
   propostas!: EntityTable<PropostaLocal, 'profile_id'>
+  sessions!: EntityTable<Session, 'id'>
+  set_logs!: EntityTable<SetLog, 'id'>
 
   constructor(nome = 'treino') {
     super(nome)
@@ -195,6 +246,10 @@ export class TreinoDB extends Dexie {
       mesocycles: 'id, program_id, profile_id',
       slots: 'id, mesocycle_id, profile_id',
       propostas: 'profile_id',
+    })
+    this.version(5).stores({
+      sessions: 'id, profile_id, mesocycle_id, [profile_id+status]',
+      set_logs: 'id, session_id, profile_id, [profile_id+exercise_id]',
     })
   }
 }

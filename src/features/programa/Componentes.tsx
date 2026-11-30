@@ -25,10 +25,10 @@ export function SemanasEsforco({ rir }: { rir: number[] }) {
       </div>
       <p className="mt-2 text-sm text-neutral-300">
         {aberta === null
-          ? 'O esforço sobe um pouco a cada semana. Toque numa semana para ver como fazer.'
+          ? 'O treino fica um pouco mais puxado a cada semana; a última é leve, para o corpo recuperar. Toque numa semana para ver como fazer.'
           : aberta === rir.length - 1
-            ? `Semana leve: metade das séries, cerca de 70% do peso e ${textoEsforco(rir[aberta]!)}. É a recuperação antes da próxima fase.`
-            : `Semana ${aberta + 1}: em cada série, ${textoEsforco(rir[aberta]!)}.`}
+            ? `Semana leve: metade das séries e cerca de 70% do peso; ${textoEsforco(rir[aberta]!)}. É a recuperação antes da próxima fase.`
+            : `Semana ${aberta + 1}: ${textoEsforco(rir[aberta]!)}.`}
       </p>
     </div>
   )

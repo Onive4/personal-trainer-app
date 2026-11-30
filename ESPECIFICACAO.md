@@ -105,10 +105,14 @@ slots               id, mesocycle_id, profile_id, dia, ordem, exercise_id, padra
                     rir_semana (int[]), substituiu_slot_id, motivo, created_at,
                     tipo inclui 'aerobico', com minutos (só no aeróbico)
 sessions            id, mesocycle_id, profile_id, dia, semana, data_prevista,
-                    data_realizada, readiness (jsonb), status
+                    data_realizada, readiness (jsonb), status (em_andamento |
+                    concluida | abandonada), trocas (jsonb), esforcos (jsonb:
+                    slot_id → leve | na_medida | pesado), gym_id, iniciada_em,
+                    terminada_em, created_at, updated_at
 set_logs            id, session_id, slot_id, exercise_id, serie_num, tipo_carga
-                    (kg | placas | peso_corporal | elastico), carga, placas, reps, rir,
-                    e1rm, gym_id, maquina_label, observacao, created_at
+                    (kg | placas | peso_corporal | elastico | tempo), carga, placas, reps,
+                    rir, minutos (só tempo), e1rm, recorde, gym_id, maquina_label,
+                    observacao, substitui_id, anulada, profile_id, created_at
 nutrition_targets   id, profile_id, data, tmb, tdee, kcal_alvo, proteina_g, gordura_g,
                     carbo_g, objetivo, peso_alvo_semana_pct, motivo
 sync_outbox         id, tabela, operacao, payload (jsonb), tentativas, status
@@ -116,7 +120,7 @@ sync_outbox         id, tabela, operacao, payload (jsonb), tentativas, status
 
 **Anamnese, medidas e metas são append-only pela API** (só `select` e `insert` para `authenticated`). Refazer a anamnese ou registrar liberação médica cria uma versão nova; corrigir medida cria registro novo; cada meta grava o `motivo` que a gerou. Os ids são gerados no celular (`crypto.randomUUID`), então reenviar a fila é idempotente (`insert … on conflict do nothing`). As três tabelas são lidas só pelo dono; a leitura mútua de medidas para os painéis entra no M6.
 
-**Sincronização (versão do M1, com lotes):** `src/db/sync.ts` envia a fila em ordem ao abrir o app, quando o sinal volta, quando o app volta para a tela e a cada 30 s enquanto houver pendência. Inserts seguidos da mesma tabela vão num envio só (até 200 linhas): aprovar um treino são ~4 requisições em vez de ~40, o que evita treino pela metade no servidor quando o app é fechado logo depois. Lote recusado é reenviado item a item para isolar o problema. Sem rede, para e espera; recusa do servidor conta tentativa e desiste após 5. Depois do envio, `baixarDados` espelha no Dexie o que está no servidor. A resolução de conflitos completa é do M4.
+**Sincronização (versão do M1, com lotes):** `src/db/sync.ts` envia a fila em ordem ao abrir o app, quando o sinal volta, quando o app volta para a tela e a cada 30 s enquanto houver pendência. Inserts seguidos da mesma tabela vão num envio só (até 200 linhas): aprovar um treino são ~4 requisições em vez de ~40, o que evita treino pela metade no servidor quando o app é fechado logo depois. Lote recusado é reenviado item a item para isolar o problema. Sem rede, para e espera; recusa do servidor conta tentativa e desiste após 5. Depois do envio, `baixarDados` espelha no Dexie o que está no servidor. **Conflitos (M4):** séries são append-only, então não há conflito nelas. Linhas editáveis (academias, programas, mesociclos, sessões) levam `updated_at`: o update da fila só sobrescreve linha mais velha no servidor (`… where updated_at < novo`), e `baixarDados` só aceita a versão do servidor se não for mais velha que a local — vale a edição mais nova, venha de onde vier. Tabelas que crescem (`slots`, `sessions`, `set_logs`) são baixadas em páginas de 1000.
 
 **RLS obrigatório:** toda tabela com `profile_id` filtra por `auth.uid()`. Os dois perfis são separados; cada um vê o próprio treino. Uma flag `compartilhar_progresso` libera leitura mútua dos dashboards (não da anamnese — histórico de saúde fica privado por padrão).
 
@@ -394,6 +398,18 @@ Ajustes de simplicidade (pedido dos usuários depois do M3, antes do M4):
 **M4 — Execução e registro**
 Tela de sessão; registro de carga/placas/reps/RIR; cronômetro; detecção de recorde; check-in de readiness; fila de sincronização e resolução offline.
 *Pronto quando:* um treino inteiro é registrado em modo avião e sincroniza ao voltar o sinal.
+
+Decisões do M4 (migração `0010`, motor em `src/engine/progression.ts`, telas em `src/features/sessao/`):
+- **Qual treino:** o próximo dia da sequência depois da última sessão concluída; a semana avança a cada volta completa (sessões concluídas ÷ dias), limitada ao total da fase. Faltou um dia? Continua de onde parou. Dá para escolher outro dia. Depois de todas as sessões, avisa que a fase terminou (a revisão é do M5).
+- **Como você está hoje?** Sono, dor muscular e estresse de 1 (ruim) a 5 (ótimo), opcional. Média ≤ 2,5 ou algum item em 1 = prontidão baixa: a tela sugere fazer menos; o gatilho D usa isso no M5.
+- **Registrar série (revisto após o teste dos usuários):** cada exercício mostra a lista das séries recomendadas, como um checklist. A próxima série vem aberta com peso e repetições já preenchidos (série anterior de hoje; senão a mesma série da última vez; na semana leve ~70% do peso) e um botão **✓ Feito** — um toque se nada mudou. As outras aparecem tracejadas com o valor previsto; as feitas ficam verdes com "Editar". "+ Mais uma série" acrescenta séries extras. Acima, "Da última vez: …". A pergunta de repetições de reserva por série foi retirada (confundia quem não é do meio); no lugar, ao fim de cada exercício, a pergunta opcional **"Como foi esse exercício?" (Leve / Na medida / Pesado)**, gravada em `sessions.esforcos` e usada pela progressão no M5. `set_logs.rir` fica nulo. "Como escolher o peso?" explica a faixa de repetições em palavras e abre sozinho na primeira vez num exercício.
+- **Tipo de carga** pelo aparelho: máquinas, cadeiras, mesa flexora, polias e crossover em placas; peso do corpo e elástico só repetições; aeróbico em minutos; o resto em kg. A pessoa alterna e a escolha vale pela última série registrada.
+- **Corrigir e apagar:** "Editar" numa série feita abre os campos com "Salvar correção" (registro novo com `substitui_id`), "Apagar série" (registro novo com `anulada`) e "Cancelar". Nada é apagado de fato. Apagou uma série do meio? A próxima a fazer é a que ficou vaga.
+- **Descanso:** começa sozinho ao registrar — 2 min nos exercícios principais, 1 min 30 nos complementares; +30 s e pular. Guarda a hora de término (não a contagem), vibra e toca um bipe no fim. Não roda antes do aeróbico nem depois da última série. A tela fica acesa durante o treino (Wake Lock, onde houver).
+- **Recorde (como um leigo entende):** maior peso já usado no exercício, ou, com o mesmo peso, mais repetições do que nunca — contando as séries de hoje; a primeira vez num exercício não é recorde. Placas só comparam na mesma máquina e academia; sem carga, compara repetições. O aviso diz qual dos dois foi. O e1RM continua gravado em `set_logs` para os gráficos do M6.
+- **Trocar só hoje:** aparelho ocupado → 3–4 alternativas do motor de substituição; vale só para a sessão (`sessions.trocas`) e a série grava o exercício feito.
+- **Resumo:** duração, séries, exercícios, aeróbico e recordes (o "peso total levantado" saiu: não dizia nada útil para quem treina).
+- **Esforço da semana na tela do programa:** em frases ("as últimas repetições ficam bem difíceis"), sem contar repetições de reserva.
 
 **M5 — Progressão e platô**
 Dupla progressão autorregulada; cálculo de e1RM; os quatro gatilhos; escada de intervenção; deload; revisão de mesociclo com diagnóstico.

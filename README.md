@@ -94,6 +94,13 @@ As variáveis `VITE_SUPABASE_*` entram no build a partir do `.env.local`.
 - [ ] Os dois programas aparecem no Supabase (`programs`, `mesocycles`, `slots`) e são diferentes
 - [x] Cenários 1 e 2 da especificação passam (testes do motor)
 
+## Critério de pronto do M4
+
+- [x] Fazer um treino inteiro em modo avião e ver as séries chegarem ao Supabase quando o sinal voltar (Raphael, 30/11: 1 sessão, 8 séries com 2 correções)
+- [ ] Testar a tela revista (lista de séries, "Editar", "Como foi esse exercício?") — Raphael e Julyana
+- [x] Treino completo sem rede, com correção e desfazer, sincroniza na ordem certa (`src/__tests__/sessao.test.ts`)
+- [x] RLS conferida no Supabase: cada um só vê e grava as próprias séries; séries não aceitam alteração nem exclusão
+
 ## Ajustes de simplicidade (antes do M4)
 
 - [ ] Gerar o treino de novo (versão com aeróbico) e aprovar — Raphael e Julyana

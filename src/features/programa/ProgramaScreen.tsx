@@ -91,7 +91,7 @@ export function ProgramaScreen({ userId, onVoltar, onIr, onAbrirExercicio }: Pro
 
       <PorQue frases={explicacao} />
 
-      <p className="text-sm text-neutral-400">O registro das séries, com peso e cronômetro, chega na próxima versão do app.</p>
+      <Button onClick={() => onIr('/treino')}>Ir para o treino de hoje</Button>
 
       {dias.map((dia) => (
         <DiaTreino

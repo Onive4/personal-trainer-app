@@ -13,6 +13,8 @@ import { ExerciciosScreen } from '../exercicios/ExerciciosScreen'
 import { ExercicioScreen } from '../exercicios/ExercicioScreen'
 import { ProgramaScreen } from '../programa/ProgramaScreen'
 import { PropostaScreen } from '../programa/PropostaScreen'
+import { TreinoScreen } from '../sessao/TreinoScreen'
+import { ResumoSessaoScreen } from '../sessao/ResumoSessaoScreen'
 
 function assinarConexao(f: () => void) {
   window.addEventListener('online', f)
@@ -78,7 +80,13 @@ export function AreaLogada({ userId, email, nomeDaSessao, onSair }: Props) {
 
   const abrirExercicio = (s: string) => ir(`/exercicios/${encodeURIComponent(s)}`)
 
+  if (caminho.startsWith('/treino/fim/')) {
+    return <ResumoSessaoScreen sessionId={caminho.slice('/treino/fim/'.length)} onInicio={() => ir('/', true)} />
+  }
+
   switch (caminho) {
+    case '/treino':
+      return <TreinoScreen userId={userId} onVoltar={voltar} onIr={ir} onAbrirExercicio={abrirExercicio} />
     case '/programa':
       return <ProgramaScreen userId={userId} onVoltar={voltar} onIr={ir} onAbrirExercicio={abrirExercicio} />
     case '/programa/proposta':

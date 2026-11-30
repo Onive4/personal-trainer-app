@@ -1,0 +1,619 @@
+import { useMemo, useState, type ReactNode } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import {
+  descansoSegundos,
+  ehSemanaLeve,
+  seriesNaSemana,
+  seriesValidas,
+  sugestaoSerie,
+  tipoCargaPadrao,
+  type Esforco,
+  type TipoCarga,
+} from '../../engine/progression'
+import { alternativas } from '../../engine/substitution'
+import { db, type Session, type SetLog, type Slot } from '../../db/schema'
+import { num } from '../../ui/datas'
+import { useCatalogo } from '../exercicios/useCatalogo'
+import { anamneseAtual } from '../perfil/registros'
+import { academiaAtiva } from '../academias/registros'
+import { BarraDescanso, useDescanso, useTelaAcesa } from './Descanso'
+import { avaliarExercicio, desfazerSerie, registrarSerie, terminarSessao, trocarHoje, ultimasVezes } from './registros'
+import { textoSerie } from './rotulos'
+
+interface Props {
+  sessao: Session
+  onVoltar: () => void
+  onIr: (caminho: string, substituir?: boolean) => void
+  onAbrirExercicio: (slug: string) => void
+}
+
+interface Valores {
+  carga: number | null
+  placas: number | null
+  reps: number
+  minutos: number | null
+}
+
+const ESFORCOS: { valor: Esforco; rotulo: string }[] = [
+  { valor: 'leve', rotulo: 'Leve' },
+  { valor: 'na_medida', rotulo: 'Na medida' },
+  { valor: 'pesado', rotulo: 'Pesado' },
+]
+
+const MEDIDAS: { valor: TipoCarga; rotulo: string }[] = [
+  { valor: 'kg', rotulo: 'Quilos' },
+  { valor: 'placas', rotulo: 'Placas' },
+  { valor: 'peso_corporal', rotulo: 'Sem peso' },
+]
+
+/** A tela da academia: um exercício por vez, com a lista de séries para ir marcando. */
+export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props) {
+  useTelaAcesa()
+  const catalogo = useCatalogo()
+  const porSlug = useMemo(() => new Map((catalogo ?? []).map((e) => [e.slug, e])), [catalogo])
+  const descanso = useDescanso(sessao.id)
+
+  const dados = useLiveQuery(async () => {
+    const [meso, slotsMeso, logs, anamnese, gym] = await Promise.all([
+      db.mesocycles.get(sessao.mesocycle_id),
+      db.slots.where('mesocycle_id').equals(sessao.mesocycle_id).toArray(),
+      db.set_logs.where('session_id').equals(sessao.id).toArray(),
+      anamneseAtual(sessao.profile_id),
+      academiaAtiva(sessao.profile_id),
+    ])
+    const slots = slotsMeso.filter((s) => s.dia === sessao.dia).sort((a, b) => a.ordem - b.ordem)
+    const exercicios = slots.map((s) => sessao.trocas[s.id] ?? s.exercise_id)
+    const ultimas = await ultimasVezes(sessao.profile_id, exercicios, sessao.id)
+    return { meso, slots, logs, ultimas, anamnese, gym }
+  }, [sessao])
+
+  const [escolhido, setEscolhido] = useState<number | null>(null)
+  const [tipos, setTipos] = useState<Record<string, TipoCarga>>({})
+  const [extras, setExtras] = useState<Record<string, number>>({})
+  const [edicao, setEdicao] = useState<{ chave: string; v: Valores } | null>(null)
+  const [editando, setEditando] = useState<SetLog | null>(null)
+  const [aviso, setAviso] = useState<string | null>(null)
+  const [trocando, setTrocando] = useState(false)
+  const [lista, setLista] = useState(false)
+  const [ajuda, setAjuda] = useState(false)
+  const [confirmarFim, setConfirmarFim] = useState(false)
+  const [gravando, setGravando] = useState(false)
+
+  if (!dados || !catalogo) return null
+  const { meso, slots, logs, ultimas } = dados
+  const semanas = meso?.semanas ?? 6
+  const leve = ehSemanaLeve(sessao.semana, semanas)
+  const nomeDia = (meso?.diagnostico.dias as string[] | undefined)?.[sessao.dia - 1]
+  const validas = seriesValidas(logs)
+  const esforcos = sessao.esforcos ?? {}
+
+  const planejadas = (s: Slot) => (s.tipo === 'aerobico' ? 1 : seriesNaSemana(s.series_alvo, sessao.semana, semanas))
+  const feitasDe = (s: Slot) => validas.filter((l) => l.slot_id === s.id).sort((a, b) => a.serie_num - b.serie_num)
+  const completo = (s: Slot) => feitasDe(s).length >= planejadas(s)
+  const faltam = slots.reduce((t, s) => t + Math.max(0, planejadas(s) - feitasDe(s).length), 0)
+  const primeiroAberto = Math.max(0, slots.findIndex((s) => !completo(s)))
+  const idx = Math.min(escolhido ?? primeiroAberto, slots.length - 1)
+  const slot = slots[idx]
+
+  const terminar = async () => {
+    if (faltam > 0 && !confirmarFim) {
+      setConfirmarFim(true)
+      return
+    }
+    descanso.pular()
+    await terminarSessao(sessao)
+    onIr(`/treino/fim/${sessao.id}`, true)
+  }
+
+  const irPara = (i: number) => {
+    setEscolhido(i)
+    setEditando(null)
+    setTrocando(false)
+    setLista(false)
+    setAjuda(false)
+    window.scrollTo(0, 0)
+  }
+
+  if (!slot) {
+    return (
+      <main className="tela mx-auto flex min-h-dvh max-w-md flex-col gap-4">
+        <p>Este dia não tem exercícios.</p>
+        <BotaoGrande onClick={() => void terminar()}>Terminar treino</BotaoGrande>
+      </main>
+    )
+  }
+
+  const aerobico = slot.tipo === 'aerobico'
+  const exId = sessao.trocas[slot.id] ?? slot.exercise_id
+  const ex = porSlug.get(exId)
+  const feitas = feitasDe(slot)
+  // Apagou uma série do meio? A próxima a fazer é a que ficou vaga.
+  const numsFeitos = new Set(feitas.map((l) => l.serie_num))
+  let proximaNum = 1
+  while (numsFeitos.has(proximaNum)) proximaNum++
+  const total = Math.max(planejadas(slot) + (extras[slot.id] ?? 0), ...feitas.map((l) => l.serie_num))
+  const ultima = ultimas.get(exId) ?? []
+  const tipo: TipoCarga = aerobico
+    ? 'tempo'
+    : (tipos[slot.id] ??
+      feitas.at(-1)?.tipo_carga ??
+      ultima.at(-1)?.tipo_carga ??
+      tipoCargaPadrao(ex?.equipamento ?? '', ex?.padrao_movimento ?? ''))
+  const ultimaMesmoTipo = ultima.filter((l) => l.tipo_carga === tipo)
+  const comPeso = tipo === 'kg' || tipo === 'placas'
+
+  // Valores do editor aberto: a série que está sendo corrigida, ou a próxima.
+  const serieNum = editando ? editando.serie_num : proximaNum
+  const chave = `${slot.id}:${serieNum}:${tipo}:${editando?.id ?? ''}`
+  const sugerido: Valores = editando
+    ? { carga: editando.carga, placas: editando.placas, reps: editando.reps ?? slot.rep_min, minutos: editando.minutos }
+    : sugestaoSerie({
+        feitasHoje: feitas.filter((l) => l.tipo_carga === tipo),
+        ultimaVez: ultimaMesmoTipo,
+        serieNum,
+        repMin: slot.rep_min,
+        minutosAlvo: slot.minutos,
+        semanaLeve: leve,
+      })
+  const v = edicao?.chave === chave ? edicao.v : sugerido
+  const mudar = (campos: Partial<Valores>) => setEdicao({ chave, v: { ...v, ...campos } })
+  const faltaPeso = (tipo === 'kg' && !(v.carga && v.carga > 0)) || (tipo === 'placas' && !(v.placas && v.placas > 0))
+  const textoValores = (x: Valores) => textoSerie({ tipo_carga: tipo, ...x })
+
+  const mostrarAviso = (t: string) => {
+    setAviso(t)
+    setTimeout(() => setAviso((a) => (a === t ? null : a)), 4000)
+  }
+
+  const salvar = async () => {
+    if (gravando || (faltaPeso && !aerobico)) return
+    setGravando(true)
+    // Fica neste exercício até a pessoa pedir o próximo (para ver o "Como foi?").
+    setEscolhido(idx)
+    try {
+      const log = await registrarSerie(
+        sessao,
+        { slot, exercise_id: exId, serie_num: serieNum, tipo_carga: tipo, carga: v.carga, placas: v.placas, reps: v.reps, rir: null, minutos: v.minutos },
+        editando ?? undefined,
+      )
+      setEdicao(null)
+      if (log.tipoRecorde === 'peso') mostrarAviso('★ Novo recorde! O maior peso que você já usou neste exercício.')
+      else if (log.tipoRecorde === 'repeticoes') mostrarAviso('★ Novo recorde! Mais repetições do que nunca com esse peso.')
+      if (editando) {
+        setEditando(null)
+        return
+      }
+      const acabouTudo = faltam <= 1 && proximaNum >= planejadas(slot)
+      const proximoEhAerobico = proximaNum >= total && slots[idx + 1]?.tipo === 'aerobico'
+      if (!aerobico && !acabouTudo && !proximoEhAerobico) descanso.iniciar(descansoSegundos(slot.tipo))
+      else descanso.pular()
+    } finally {
+      setGravando(false)
+    }
+  }
+
+  const apagar = async () => {
+    if (!editando) return
+    await desfazerSerie(editando)
+    setEditando(null)
+    setEdicao(null)
+  }
+
+  const ctx = dados.gym
+    ? { equipamentos: dados.gym.equipamentos, constraints: dados.anamnese?.constraints ?? [], nivel: dados.anamnese?.nivel ?? ('iniciante' as const) }
+    : null
+  const original = porSlug.get(slot.exercise_id)
+  const opcoesTroca = trocando && original && ctx ? alternativas(original, catalogo, ctx, 4).map((a) => a.exercicio) : []
+
+  /** Campos de peso e repetições (ou minutos), com o botão principal embaixo. */
+  const editor = (botoes: ReactNode) => (
+    <div className="flex flex-col gap-3 rounded-xl bg-neutral-800/60 p-3">
+      {aerobico ? (
+        <Passo rotulo="Minutos" valor={v.minutos} passo={1} onChange={(n) => mudar({ minutos: Math.max(1, Math.round(n ?? 1)) })} />
+      ) : (
+        <>
+          {comPeso ? (
+            <Passo
+              rotulo={tipo === 'kg' ? 'Peso (kg)' : 'Placas'}
+              valor={tipo === 'kg' ? v.carga : v.placas}
+              passo={1}
+              decimal={tipo === 'kg'}
+              onChange={(n) => mudar(tipo === 'kg' ? { carga: n } : { placas: n })}
+            />
+          ) : (
+            <p className="text-center text-sm text-neutral-300">Sem peso: só o peso do corpo</p>
+          )}
+          <Passo rotulo="Repetições" valor={v.reps} passo={1} onChange={(n) => mudar({ reps: Math.max(0, Math.round(n ?? 0)) })} />
+        </>
+      )}
+      {botoes}
+    </div>
+  )
+
+  const linhas = Array.from({ length: total }, (_, i) => i + 1)
+  const extraVazia = total > planejadas(slot) && feitas.length < total
+
+  return (
+    <main className="tela mx-auto flex min-h-dvh max-w-md flex-col gap-3">
+      <header className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={onVoltar}
+          aria-label="Voltar ao início"
+          className="-ml-2 flex min-h-12 min-w-12 items-center justify-center rounded-xl text-2xl text-orange-400 active:bg-neutral-900"
+        >
+          ‹
+        </button>
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-semibold">
+            Treino {sessao.dia}
+            {nomeDia ? ` · ${nomeDia}` : ''}
+          </p>
+          <p className="text-xs text-neutral-400">
+            Semana {sessao.semana} de {semanas}
+            {leve ? ' · semana leve: menos séries e peso menor' : ''}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => void terminar()}
+          className={`min-h-12 shrink-0 rounded-xl px-3 text-sm font-semibold ${confirmarFim ? 'bg-amber-700 text-white' : 'border border-neutral-700'}`}
+        >
+          {confirmarFim ? `Faltam ${faltam} séries. Terminar mesmo?` : 'Terminar'}
+        </button>
+      </header>
+
+      {aviso && (
+        <p role="status" className="rounded-xl bg-amber-400 p-3 text-center font-bold text-black">
+          {aviso}
+        </p>
+      )}
+
+      <nav className="flex items-center gap-2">
+        <button
+          type="button"
+          aria-label="Exercício anterior"
+          disabled={idx === 0}
+          onClick={() => irPara(idx - 1)}
+          className="min-h-12 min-w-12 rounded-xl bg-neutral-900 text-xl disabled:opacity-30"
+        >
+          ‹
+        </button>
+        <button type="button" onClick={() => setLista(!lista)} className="min-h-12 flex-1 rounded-xl bg-neutral-900 text-sm">
+          Exercício {idx + 1} de {slots.length} · ver todos {lista ? '▴' : '▾'}
+        </button>
+        <button
+          type="button"
+          aria-label="Próximo exercício"
+          disabled={idx === slots.length - 1}
+          onClick={() => irPara(idx + 1)}
+          className="min-h-12 min-w-12 rounded-xl bg-neutral-900 text-xl disabled:opacity-30"
+        >
+          ›
+        </button>
+      </nav>
+
+      {lista && (
+        <ul className="flex flex-col gap-1">
+          {slots.map((s, i) => {
+            const e = porSlug.get(sessao.trocas[s.id] ?? s.exercise_id)
+            return (
+              <li key={s.id}>
+                <button
+                  type="button"
+                  onClick={() => irPara(i)}
+                  className={`flex min-h-12 w-full items-center justify-between gap-2 rounded-xl px-3 text-left ${i === idx ? 'bg-neutral-800' : 'bg-neutral-950'}`}
+                >
+                  <span className="truncate">
+                    {i + 1}. {e?.nome_pt ?? s.exercise_id}
+                  </span>
+                  <span className={`shrink-0 text-sm ${completo(s) ? 'text-emerald-400' : 'text-neutral-400'}`}>
+                    {completo(s) ? 'feito ✓' : s.tipo === 'aerobico' ? `${s.minutos} min` : `${feitasDe(s).length} de ${planejadas(s)}`}
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+
+      <section className={`flex flex-col gap-3 rounded-2xl p-3 ${aerobico ? 'bg-sky-950/40' : 'bg-neutral-900'}`}>
+        <div className="flex items-center gap-3">
+          <button type="button" onClick={() => onAbrirExercicio(exId)} className="shrink-0" aria-label="Ver como fazer">
+            {ex && <img src={ex.imagens[0]} alt="" className="size-16 rounded-lg bg-neutral-800 object-cover" />}
+          </button>
+          <div className="min-w-0 flex-1">
+            <p className="text-lg font-semibold leading-tight">{ex?.nome_pt ?? exId}</p>
+            <p className={`text-sm ${aerobico ? 'text-sky-300' : 'text-orange-300'}`}>
+              {aerobico
+                ? `${slot.minutos} minutos`
+                : `${planejadas(slot)} ${planejadas(slot) === 1 ? 'série' : 'séries'} de ${slot.rep_min} a ${slot.rep_max} repetições`}
+            </p>
+            <button type="button" onClick={() => onAbrirExercicio(exId)} className="text-sm text-neutral-400 underline underline-offset-2">
+              Como fazer
+            </button>
+          </div>
+        </div>
+
+        {aerobico ? (
+          <p className="text-sm text-neutral-300">{slot.motivo}</p>
+        ) : (
+          <>
+            {ultimaMesmoTipo.length > 0 ? (
+              <p className="text-sm text-neutral-300">
+                Da última vez: <strong className="text-white">{ultimaMesmoTipo.map((l) => textoSerie(l)).join(' · ')}</strong>
+                {leve && ' · hoje, use cerca de 70% desse peso'}
+              </p>
+            ) : null}
+            <div>
+              {ultimaMesmoTipo.length === 0 && feitas.length === 0 ? (
+                <p className="text-sm font-semibold text-neutral-200">
+                  Primeira vez neste exercício: {comPeso ? 'comece leve.' : 'vá com calma e capriche na postura.'}
+                </p>
+              ) : (
+                <button type="button" onClick={() => setAjuda(!ajuda)} className="min-h-10 text-left text-sm text-orange-400">
+                  {ajuda ? 'Fechar' : comPeso ? 'Como escolher o peso?' : 'Dica'}
+                </button>
+              )}
+              {(ajuda || (ultimaMesmoTipo.length === 0 && feitas.length === 0)) && (
+                <p className="text-sm text-neutral-300">
+                  {comPeso
+                    ? `Use um peso com que você consiga fazer de ${slot.rep_min} a ${slot.rep_max} repetições com boa postura, e que as últimas fiquem difíceis. Fez mais de ${slot.rep_max} sem esforço? Aumente um pouco na próxima série. Não chegou a ${slot.rep_min}? Diminua.`
+                    : `Faça de ${slot.rep_min} a ${slot.rep_max} repetições com boa postura. Ficou fácil demais? Faça mais devagar ou acrescente uma série.`}
+                </p>
+              )}
+            </div>
+            <p className="-mb-2 text-xs text-neutral-400">Como o peso aparece no aparelho:</p>
+            <div className="flex gap-1" role="group" aria-label="Como o peso aparece no aparelho">
+              {MEDIDAS.map((m) => (
+                <button
+                  key={m.valor}
+                  type="button"
+                  onClick={() => setTipos({ ...tipos, [slot.id]: m.valor })}
+                  className={`min-h-10 flex-1 rounded-lg text-sm ${
+                    (tipo === m.valor || (m.valor === 'peso_corporal' && tipo === 'elastico')) ? 'bg-neutral-100 font-semibold text-black' : 'bg-neutral-800 text-neutral-300'
+                  }`}
+                >
+                  {m.rotulo}
+                </button>
+              ))}
+            </div>
+            {tipo === 'placas' && (
+              <p className="-mt-1 text-xs text-neutral-400">
+                Máquina com pino: anote o número da placa onde o pino está (se a placa mostrar quilos, escolha Quilos).
+              </p>
+            )}
+          </>
+        )}
+
+        <ol className="flex flex-col gap-2">
+          {linhas.map((n) => {
+            const feita = feitas.find((l) => l.serie_num === n)
+            const nome = aerobico ? 'Aeróbico' : `${n}ª série${n > planejadas(slot) ? ' (extra)' : ''}`
+            if (feita && editando?.id === feita.id) {
+              return (
+                <li key={n} className="flex flex-col gap-2">
+                  <p className="text-sm font-semibold">Corrigindo a {nome.toLowerCase()}</p>
+                  {editor(
+                    <div className="flex flex-col gap-2">
+                      <BotaoGrande onClick={() => void salvar()} disabled={gravando || (faltaPeso && !aerobico)}>
+                        Salvar correção
+                      </BotaoGrande>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button type="button" onClick={() => setEditando(null)} className="min-h-12 rounded-xl border border-neutral-600">
+                          Cancelar
+                        </button>
+                        <button type="button" onClick={() => void apagar()} className="min-h-12 rounded-xl border border-red-800 text-red-300">
+                          Apagar série
+                        </button>
+                      </div>
+                    </div>,
+                  )}
+                </li>
+              )
+            }
+            if (feita) {
+              return (
+                <li key={n}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditando(feita)
+                      setEdicao(null)
+                    }}
+                    className="flex min-h-12 w-full items-center gap-3 rounded-xl bg-emerald-950 px-3 text-left"
+                  >
+                    <span className="text-lg text-emerald-400">✓</span>
+                    <span className="flex-1">
+                      <span className="text-sm text-neutral-400">{nome}</span>{' '}
+                      <span className="font-semibold">{textoSerie(feita)}</span>
+                      {feita.recorde && <span className="text-amber-300"> ★</span>}
+                    </span>
+                    <span className="text-sm text-neutral-400">Editar</span>
+                  </button>
+                </li>
+              )
+            }
+            if (n === proximaNum && !editando) {
+              return (
+                <li key={n} className="flex flex-col gap-2">
+                  <p className="text-sm font-semibold">
+                    {nome} <span className="font-normal text-neutral-400">· faça e confirme o que fez</span>
+                  </p>
+                  {editor(
+                    <>
+                      <BotaoGrande onClick={() => void salvar()} disabled={gravando || (faltaPeso && !aerobico)}>
+                        ✓ Feito
+                      </BotaoGrande>
+                      {faltaPeso && <p className="text-center text-xs text-neutral-400">Coloque o peso que vai usar.</p>}
+                    </>,
+                  )}
+                </li>
+              )
+            }
+            return (
+              <li key={n} className="flex min-h-12 items-center gap-3 rounded-xl border border-dashed border-neutral-700 px-3 text-neutral-400">
+                <span className="text-lg">○</span>
+                <span className="flex-1 text-sm">
+                  {nome} {!faltaPeso && <span className="text-neutral-300">· {textoValores(v)}</span>}
+                </span>
+              </li>
+            )
+          })}
+        </ol>
+
+        {!aerobico && (
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setExtras({ ...extras, [slot.id]: (extras[slot.id] ?? 0) + 1 })}
+              className="min-h-12 flex-1 rounded-xl border border-neutral-700 text-sm"
+            >
+              + Mais uma série
+            </button>
+            {extraVazia && (
+              <button
+                type="button"
+                onClick={() => setExtras({ ...extras, [slot.id]: Math.max(0, (extras[slot.id] ?? 0) - 1) })}
+                className="min-h-12 rounded-xl border border-neutral-700 px-3 text-sm"
+              >
+                Tirar a extra
+              </button>
+            )}
+          </div>
+        )}
+
+        {completo(slot) && !aerobico && (
+          <div className="flex flex-col gap-2 rounded-xl border border-neutral-700 p-3">
+            <p className="font-semibold">Como foi esse exercício?</p>
+            <div className="grid grid-cols-3 gap-2">
+              {ESFORCOS.map((e) => (
+                <button
+                  key={e.valor}
+                  type="button"
+                  onClick={() => void avaliarExercicio(sessao, slot.id, esforcos[slot.id] === e.valor ? null : e.valor)}
+                  className={`min-h-12 rounded-xl text-sm font-semibold ${
+                    esforcos[slot.id] === e.valor ? 'bg-orange-500 text-black' : 'bg-neutral-800'
+                  }`}
+                >
+                  {e.rotulo}
+                </button>
+              ))}
+            </div>
+            <p className="text-xs text-neutral-400">Opcional. Ajuda o app a saber quando é hora de aumentar o peso.</p>
+          </div>
+        )}
+
+        {completo(slot) &&
+          (faltam === 0 ? (
+            <BotaoGrande onClick={() => void terminar()}>Terminar treino</BotaoGrande>
+          ) : (
+            <BotaoGrande onClick={() => irPara(slots.findIndex((s) => !completo(s)))}>Próximo exercício ›</BotaoGrande>
+          ))}
+      </section>
+
+      {!aerobico && (
+        <section className="flex flex-col gap-2">
+          {sessao.trocas[slot.id] ? (
+            <button type="button" onClick={() => void trocarHoje(sessao, slot.id, null)} className="min-h-12 text-left text-sm text-orange-400">
+              Trocado só hoje · voltar para {original?.nome_pt ?? slot.exercise_id}
+            </button>
+          ) : (
+            <button type="button" onClick={() => setTrocando(!trocando)} className="min-h-12 text-left text-sm text-orange-400">
+              {trocando ? 'Fechar' : 'Aparelho ocupado? Trocar só hoje'}
+            </button>
+          )}
+          {trocando &&
+            (opcoesTroca.length === 0 ? (
+              <p className="text-sm text-neutral-400">Nenhuma alternativa na sua academia para este exercício.</p>
+            ) : (
+              opcoesTroca.map((e) => (
+                <button
+                  key={e.slug}
+                  type="button"
+                  onClick={() => {
+                    void trocarHoje(sessao, slot.id, e.slug)
+                    setTrocando(false)
+                  }}
+                  className="flex min-h-12 items-center gap-3 rounded-xl border border-neutral-800 p-2 text-left"
+                >
+                  <img src={e.imagens[0]} alt="" loading="lazy" className="size-10 rounded-lg bg-neutral-800 object-cover" />
+                  <span>{e.nome_pt}</span>
+                </button>
+              ))
+            ))}
+        </section>
+      )}
+
+      <div className="sticky bottom-0 mt-auto pb-2">
+        <BarraDescanso ate={descanso.ate} onSomar={() => descanso.somar(30)} onPular={descanso.pular} />
+      </div>
+    </main>
+  )
+}
+
+function BotaoGrande({ children, onClick, disabled }: { children: ReactNode; onClick: () => void; disabled?: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className="min-h-14 w-full rounded-xl bg-orange-500 text-lg font-bold text-black active:bg-orange-400 disabled:opacity-40"
+    >
+      {children}
+    </button>
+  )
+}
+
+interface PassoProps {
+  rotulo: string
+  valor: number | null
+  passo: number
+  decimal?: boolean
+  onChange: (n: number | null) => void
+}
+
+/** Campo com − e + grandes; tocar no número permite digitar. */
+function Passo({ rotulo, valor, passo, decimal, onChange }: PassoProps) {
+  const [texto, setTexto] = useState<string | null>(null)
+  const mostrar = texto ?? (valor === null ? '' : num(valor, 2))
+  return (
+    <div className="flex items-center gap-2">
+      <button
+        type="button"
+        aria-label={`Menos ${rotulo.toLowerCase()}`}
+        onClick={() => onChange(Math.max(0, (valor ?? 0) - passo))}
+        className="min-h-14 min-w-14 rounded-xl bg-neutral-700 text-2xl font-bold active:bg-neutral-600"
+      >
+        −
+      </button>
+      <label className="flex min-w-0 flex-1 flex-col items-center">
+        <span className="text-xs text-neutral-400">{rotulo}</span>
+        <input
+          inputMode={decimal ? 'decimal' : 'numeric'}
+          value={mostrar}
+          placeholder="—"
+          aria-label={rotulo}
+          onFocus={(e) => e.target.select()}
+          onChange={(e) => setTexto(e.target.value)}
+          onBlur={() => {
+            if (texto !== null) {
+              const n = Number(texto.replace(',', '.'))
+              onChange(texto.trim() === '' || Number.isNaN(n) ? null : Math.max(0, n))
+            }
+            setTexto(null)
+          }}
+          className="w-full bg-transparent text-center text-3xl font-bold tabular-nums outline-none"
+        />
+      </label>
+      <button
+        type="button"
+        aria-label={`Mais ${rotulo.toLowerCase()}`}
+        onClick={() => onChange((valor ?? 0) + passo)}
+        className="min-h-14 min-w-14 rounded-xl bg-neutral-700 text-2xl font-bold active:bg-neutral-600"
+      >
+        +
+      </button>
+    </div>
+  )
+}

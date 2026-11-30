@@ -1,6 +1,6 @@
 import type { EntityTable } from 'dexie'
 import { supabase } from './supabase'
-import { db, type Anamnese, type Gym, type Measurement, type Mesocycle, type NutritionTarget, type Program, type Slot, type SyncOutboxItem } from '../db/schema'
+import { db, type Anamnese, type Gym, type Measurement, type Mesocycle, type NutritionTarget, type Program, type Session, type SetLog, type Slot, type SyncOutboxItem } from '../db/schema'
 import { processarFila, type ResultadoEnvio } from '../db/sync'
 
 /** Erro de fetch (sem rede) aparece como TypeError ou mensagem "Failed to fetch". */
@@ -13,9 +13,13 @@ async function enviarLote(itens: SyncOutboxItem[]): Promise<ResultadoEnvio> {
   let erro: { message: string } | null = null
 
   if (operacao === 'update') {
-    // Updates vão sempre um por um (o lote tem um item só).
+    // Updates vão sempre um por um (o lote tem um item só). Quando a linha tem
+    // updated_at, só sobrescreve versão mais velha: a edição mais nova vence,
+    // mesmo que a mais velha chegue depois (outro celular, fila atrasada).
     const { id, ...campos } = itens[0]!.payload
-    erro = (await supabase.from(tabela).update(campos).eq('id', id as string)).error
+    let q = supabase.from(tabela).update(campos).eq('id', id as string)
+    if (typeof campos.updated_at === 'string') q = q.lt('updated_at', campos.updated_at)
+    erro = (await q).error
   } else {
     // Um insert com várias linhas. ids gerados no celular: reenviar não duplica.
     const linhas = itens.map((i) => i.payload)
@@ -38,14 +42,16 @@ export function enviarFila(): Promise<void> {
  */
 export async function baixarDados(userId: string): Promise<void> {
   if (!navigator.onLine) return
-  const [a, m, n, g, pr, me, sl] = await Promise.all([
+  const [a, m, n, g, pr, me, sl, se, lg] = await Promise.all([
     supabase.from('anamneses').select('id, profile_id, versao, respostas, clearance_status, constraints, nivel, objetivo, liberacao, data').eq('profile_id', userId),
     supabase.from('measurements').select('*').eq('profile_id', userId),
     supabase.from('nutrition_targets').select('*').eq('profile_id', userId),
     supabase.from('gyms').select('id, profile_id, nome, ativa, equipamentos, created_at, updated_at').eq('profile_id', userId),
     supabase.from('programs').select('*').eq('profile_id', userId),
     supabase.from('mesocycles').select('*').eq('profile_id', userId),
-    supabase.from('slots').select('*').eq('profile_id', userId),
+    todas<Slot>('slots', userId),
+    todas<Session>('sessions', userId),
+    todas<SetLog>('set_logs', userId),
   ])
   const num = <T extends object>(linhas: T[]) =>
     linhas.map((l) =>
@@ -59,7 +65,7 @@ export async function baixarDados(userId: string): Promise<void> {
       if (!local || Date.parse(remota.updated_at) >= Date.parse(local.updated_at)) await tabela.put(remota)
     }
   }
-  await db.transaction('rw', [db.anamneses, db.measurements, db.nutrition_targets, db.gyms, db.programs, db.mesocycles, db.slots], async () => {
+  await db.transaction('rw', [db.anamneses, db.measurements, db.nutrition_targets, db.gyms, db.programs, db.mesocycles, db.slots, db.sessions, db.set_logs], async () => {
     if (a.data) await db.anamneses.bulkPut(a.data as Anamnese[])
     if (m.data) await db.measurements.bulkPut(num(m.data as Measurement[]))
     if (n.data) await db.nutrition_targets.bulkPut(num(n.data as NutritionTarget[]))
@@ -67,8 +73,25 @@ export async function baixarDados(userId: string): Promise<void> {
     await maisNovo(db.gyms, g.data as Gym[] | null)
     await maisNovo(db.programs, pr.data as Program[] | null)
     await maisNovo(db.mesocycles, me.data as Mesocycle[] | null)
-    if (sl.data) await db.slots.bulkPut(sl.data as Slot[])
+    if (sl) await db.slots.bulkPut(sl)
+    await maisNovo(db.sessions, se)
+    // Séries são append-only: a do servidor é igual à local, nada a resolver.
+    if (lg) await db.set_logs.bulkPut(num(lg))
   })
+}
+
+/**
+ * Todas as linhas do usuário numa tabela que cresce (o Supabase devolve no
+ * máximo 1000 por consulta). null = falhou; o espelho local fica como está.
+ */
+async function todas<T>(tabela: string, userId: string): Promise<T[] | null> {
+  const linhas: T[] = []
+  for (let de = 0; ; de += 1000) {
+    const { data, error } = await supabase.from(tabela).select('*').eq('profile_id', userId).order('id').range(de, de + 999)
+    if (error || !data) return null
+    linhas.push(...(data as T[]))
+    if (data.length < 1000) return linhas
+  }
 }
 
 /** Envia a fila e depois atualiza o espelho local. */

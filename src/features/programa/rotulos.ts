@@ -25,7 +25,10 @@ export function nivelEsforco(rir: number): string {
   return 'Bem forte'
 }
 
-/** Instrução de quando parar a série. */
+/** Como a série deve terminar, em palavras (sem contar repetições "de reserva"). */
 export function textoEsforco(rir: number): string {
-  return `pare quando ainda conseguir fazer mais ${rir} ${rir === 1 ? 'repetição' : 'repetições'}`
+  if (rir >= 4) return 'as séries terminam com folga, sem chegar perto do cansaço'
+  if (rir === 3) return 'as últimas repetições ficam difíceis, mas ainda sobra fôlego'
+  if (rir === 2) return 'as últimas repetições ficam bem difíceis'
+  return 'termine quase sem conseguir fazer outra, sem perder a postura'
 }
