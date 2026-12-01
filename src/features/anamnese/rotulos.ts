@@ -2,6 +2,7 @@ import type {
   AtividadeDiaria,
   Constraint,
   Estresse,
+  Foco,
   MovimentoDoloroso,
   Nivel,
   Objetivo,
@@ -63,6 +64,12 @@ export const ROTULO_OBJETIVO: Record<Objetivo, string> = {
   emagrecimento: 'Emagrecimento',
   condicionamento: 'Condicionamento',
   saude: 'Saúde geral',
+}
+
+export const ROTULO_FOCO: Record<Foco, { rotulo: string; detalhe: string }> = {
+  inferior: { rotulo: 'Pernas e glúteos', detalhe: 'Mais treinos de perna, com exercícios próprios para glúteo' },
+  superior: { rotulo: 'Parte de cima', detalhe: 'Peito, costas, ombros e braços' },
+  equilibrado: { rotulo: 'Corpo todo por igual', detalhe: 'O mesmo cuidado com todas as partes' },
 }
 
 export const ROTULO_NIVEL: Record<Nivel, string> = {

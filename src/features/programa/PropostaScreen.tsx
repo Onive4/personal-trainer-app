@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { VERSAO_MOTOR } from '../../engine/builder'
 import { alternativas } from '../../engine/substitution'
 import { db } from '../../db/schema'
 import { Button } from '../../ui/Button'
@@ -25,14 +26,17 @@ export function PropostaScreen({ userId, onVoltar, onAprovado, onAbrirExercicio 
   }, [userId])
   const [ocupado, setOcupado] = useState(false)
 
-  // Primeira visita, ou proposta feita por uma versão antiga do app (sem aeróbico): gera de novo.
+  // Primeira visita, questionário refeito ou proposta de uma versão antiga do motor: gera de novo,
+  // mantendo o diagnóstico de fim de fase se houver.
   useEffect(() => {
     if (!catalogo || !dados?.anamnese || !dados.gym) return
-    if (!dados.local || !dados.local.proposta.explicacao) void gerarProposta(userId, catalogo)
+    const l = dados.local
+    if (!l || l.motor !== VERSAO_MOTOR || l.anamnese_id !== dados.anamnese.id || l.gym_id !== dados.gym.id)
+      void gerarProposta(userId, catalogo, 0, l?.fase)
   }, [catalogo, dados, userId])
 
   const porSlug = useMemo(() => new Map((catalogo ?? []).map((e) => [e.slug, e])), [catalogo])
-  if (!catalogo || !dados?.local?.proposta.explicacao || !dados.anamnese || !dados.gym) return null
+  if (!catalogo || !dados?.local || dados.local.motor !== VERSAO_MOTOR || !dados.anamnese || !dados.gym) return null
 
   const { local, anamnese, gym } = dados
   const proposta = aplicarTrocas(local, catalogo)

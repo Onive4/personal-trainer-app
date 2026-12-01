@@ -12,6 +12,8 @@ export type Nivel = 'iniciante' | 'intermediario' | 'avancado'
 export type ClearanceStatus = 'liberado' | 'orientar_avaliacao' | 'liberado_por_registro'
 export type AtividadeDiaria = 'sedentario' | 'leve' | 'moderado' | 'intenso'
 export type Estresse = 'baixo' | 'medio' | 'alto'
+/** Onde a pessoa quer mais resultado. */
+export type Foco = 'equilibrado' | 'inferior' | 'superior'
 /** "Você conhece os exercícios e aparelhos da academia?" */
 export type Conhecimento = 'nenhum' | 'alguns' | 'bem'
 
@@ -103,7 +105,9 @@ export interface RespostasAnamnese {
   }
   objetivo: {
     objetivo: Objetivo
-    musculos_prioritarios: string[] // no máximo 2
+    /** Anamneses antigas não têm: ver focoDe. */
+    foco?: Foco
+    musculos_prioritarios: string[] // no máximo 3 (antes, 2)
   }
 }
 
@@ -247,4 +251,24 @@ export function conhecimentoDe(r: RespostasAnamnese): Conhecimento {
   if (r.historico.conhecimento) return r.historico.conhecimento
   const n = r.historico.padroes_dominados?.length ?? 0
   return n >= 4 ? 'bem' : n > 0 ? 'alguns' : 'nenhum'
+}
+
+const INFERIORES = new Set(['quadriceps', 'gluteos', 'posterior_de_coxa', 'panturrilha', 'abdutores', 'adutores'])
+
+/**
+ * Foco declarado; para anamneses antigas, deduz pelos músculos escolhidos:
+ * todos de perna → pernas e glúteos; todos de cima → parte de cima.
+ */
+export function focoDe(r: RespostasAnamnese): Foco {
+  if (r.objetivo.foco) return r.objetivo.foco
+  const m = r.objetivo.musculos_prioritarios.filter((x) => x !== 'abdomen')
+  if (m.length === 0) return 'equilibrado'
+  if (m.every((x) => INFERIORES.has(x))) return 'inferior'
+  if (m.every((x) => !INFERIORES.has(x))) return 'superior'
+  return 'equilibrado'
+}
+
+/** Sugestão inicial da pergunta de foco: a pessoa pode trocar. */
+export function focoSugerido(sexo: Sexo | null): Foco {
+  return sexo === 'feminino' ? 'inferior' : 'equilibrado'
 }

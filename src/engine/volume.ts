@@ -1,7 +1,7 @@
 /**
  * Volume semanal por músculo — seção 6.1 da especificação. Funções puras.
  */
-import type { Nivel } from './anamnese'
+import type { Foco, Nivel } from './anamnese'
 import type { Exercicio } from './catalogo'
 
 /** Grupos que recebem meta de volume. Dorsais e meio das costas contam juntos. */
@@ -27,6 +27,8 @@ const MUSCULO_PARA_GRUPO: Record<string, Grupo> = {
   quadriceps: 'quadriceps',
   posterior_de_coxa: 'posterior_de_coxa',
   gluteos: 'gluteos',
+  // Abdutora trabalha o glúteo médio (a lateral do quadril).
+  abdutores: 'gluteos',
   biceps: 'biceps',
   triceps: 'triceps',
   panturrilha: 'panturrilha',
@@ -55,15 +57,40 @@ export interface MetaGrupo {
   prioritario: boolean
 }
 
-/** Prioritários no topo da faixa; os demais no piso. */
-export function metasDeVolume(nivel: Nivel, prioritarios: readonly string[]): MetaGrupo[] {
+/** Grupos que o foco escolhido coloca no topo da faixa. */
+export const GRUPOS_DO_FOCO: Record<Foco, readonly Grupo[]> = {
+  equilibrado: [],
+  inferior: ['quadriceps', 'gluteos', 'posterior_de_coxa'],
+  superior: ['peito', 'costas', 'ombros', 'biceps', 'triceps'],
+}
+
+/**
+ * Com foco, os grupos da outra metade do corpo ficam em manutenção: cerca de 2/3 do piso
+ * até o piso da faixa. Volume menor que o de crescimento mantém força e massa, e libera
+ * tempo e recuperação para o que a pessoa quer desenvolver.
+ */
+const GRUPOS_EM_MANUTENCAO: Record<Foco, readonly Grupo[]> = {
+  equilibrado: [],
+  inferior: GRUPOS_DO_FOCO.superior,
+  superior: GRUPOS_DO_FOCO.inferior,
+}
+
+/** Prioritários (músculos escolhidos + grupos do foco) no topo da faixa; os demais no piso. */
+export function metasDeVolume(nivel: Nivel, prioritarios: readonly string[], foco: Foco = 'equilibrado'): MetaGrupo[] {
   const faixa = FAIXA_VOLUME[nivel]
-  const gruposPrioritarios = new Set(prioritarios.map(grupoDe).filter((g): g is Grupo => g !== null))
+  const gruposPrioritarios = new Set([
+    ...prioritarios.map(grupoDe).filter((g): g is Grupo => g !== null),
+    ...GRUPOS_DO_FOCO[foco],
+  ])
   return GRUPOS.map((grupo) => {
     const f = FATOR_GRUPO[grupo] ?? 1
+    const prioritario = gruposPrioritarios.has(grupo)
+    if (!prioritario && GRUPOS_EM_MANUTENCAO[foco].includes(grupo)) {
+      const min = Math.round(((faixa.min * 2) / 3) * f)
+      return { grupo, min, max: Math.round(faixa.min * f), alvo: min, prioritario }
+    }
     const min = Math.round(faixa.min * f)
     const max = Math.round(faixa.max * f)
-    const prioritario = gruposPrioritarios.has(grupo)
     return { grupo, min, max, alvo: prioritario ? max : min, prioritario }
   })
 }

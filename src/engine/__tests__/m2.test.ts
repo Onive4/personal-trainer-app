@@ -71,8 +71,8 @@ describe('substituição', () => {
   })
 
   it('fallback: músculo com um exercício só busca quem o trabalha como secundário', () => {
-    // Sem elástico, o único outro exercício de adutores fica indisponível.
-    const r = alternativas(ex('Thigh_Adductor'), catalogo, ctx({ equipamentos: todos.filter((k) => k !== 'elastico') }))
+    // Sem elástico e sem polia baixa, os outros exercícios de adutores ficam indisponíveis.
+    const r = alternativas(ex('Thigh_Adductor'), catalogo, ctx({ equipamentos: todos.filter((k) => k !== 'elastico' && k !== 'polia_baixa') }))
     expect(r.length).toBeGreaterThan(0)
     for (const a of r) {
       expect(a.tipo).toBe('musculo_secundario')

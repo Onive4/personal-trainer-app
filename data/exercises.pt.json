@@ -19,6 +19,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Reverse_Crunch/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Reverse_Crunch/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": [
    "sem_flexao_lombar_carregada"
   ]
@@ -43,6 +44,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Ab_Crunch_Machine/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Ab_Crunch_Machine/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": [
    "sem_flexao_lombar_carregada"
   ]
@@ -67,6 +69,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Crunch/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Crunch/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_flexao_lombar_carregada"
   ]
@@ -93,6 +96,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Ab_Roller/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Ab_Roller/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_hiperextensao_lombar"
   ]
@@ -119,6 +123,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Russian_Twist/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Russian_Twist/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_flexao_lombar_carregada"
   ]
@@ -143,6 +148,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Crunches/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Crunches/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": [
    "cervical_sensivel",
    "sem_flexao_lombar_carregada"
@@ -168,6 +174,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Air_Bike/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Air_Bike/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "cervical_sensivel"
   ]
@@ -192,6 +199,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dead_Bug/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dead_Bug/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -214,6 +222,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Knee_Hip_Raise_On_Parallel_Bars/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Knee_Hip_Raise_On_Parallel_Bars/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -236,6 +245,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Flat_Bench_Lying_Leg_Raise/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Flat_Bench_Lying_Leg_Raise/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": [
    "sem_flexao_lombar_carregada"
   ]
@@ -264,6 +274,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Suspended_Fallout/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Suspended_Fallout/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": [
    "sem_hiperextensao_lombar"
   ]
@@ -290,6 +301,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Cable_Wood_Chop/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Cable_Wood_Chop/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -316,6 +328,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pallof_Press/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pallof_Press/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -342,6 +355,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pallof_Press_With_Rotation/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pallof_Press_With_Rotation/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -364,6 +378,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Plank/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Plank/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": [
    "sem_apoio_punho"
   ]
@@ -390,6 +405,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Side_Bridge/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Side_Bridge/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -415,6 +431,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Ab_Rollout/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Ab_Rollout/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": [
    "sem_hiperextensao_lombar"
   ]
@@ -439,6 +456,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Russian_Twists/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Russian_Twists/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -463,6 +481,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Thigh_Abductor/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Thigh_Abductor/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": []
  },
  {
@@ -485,6 +504,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Monster_Walk/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Monster_Walk/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -510,6 +530,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Thigh_Adductor/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Thigh_Adductor/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": []
  },
  {
@@ -539,6 +560,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Farmers_Walk/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Farmers_Walk/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": [
    "cervical_sensivel"
   ]
@@ -563,6 +585,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Palm-Up_Barbell_Wrist_Curl/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Palm-Up_Barbell_Wrist_Curl/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": [
    "sem_extensao_punho"
   ]
@@ -587,6 +610,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Palms-Down_Wrist_Curl_Over_A_Bench/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Palms-Down_Wrist_Curl_Over_A_Bench/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": [
    "sem_extensao_punho"
   ]
@@ -611,6 +635,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Preacher_Curl/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Preacher_Curl/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": [
    "sem_extensao_punho"
   ]
@@ -637,6 +662,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Preacher_Curl/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Preacher_Curl/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -661,6 +687,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Zottman_Curl/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Zottman_Curl/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -685,6 +712,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Alternate_Bicep_Curl/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Alternate_Bicep_Curl/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": []
  },
  {
@@ -709,6 +737,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Concentration_Curls/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Concentration_Curls/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -733,6 +762,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Curl/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Curl/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": [
    "sem_extensao_punho"
   ]
@@ -759,6 +789,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Bicep_Curl/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Bicep_Curl/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": []
  },
  {
@@ -781,6 +812,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/EZ-Bar_Curl/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/EZ-Bar_Curl/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": []
  },
  {
@@ -803,6 +835,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Biceps_Cable_Curl/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Biceps_Cable_Curl/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": []
  },
  {
@@ -827,6 +860,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Reverse_Barbell_Curl/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Reverse_Barbell_Curl/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_extensao_punho"
   ]
@@ -851,6 +885,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Hammer_Curls/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Hammer_Curls/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": []
  },
  {
@@ -873,6 +908,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Hammer_Curls_-_Rope_Attachment/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Hammer_Curls_-_Rope_Attachment/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -895,6 +931,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Machine_Bicep_Curl/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Machine_Bicep_Curl/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": []
  },
  {
@@ -917,6 +954,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Incline_Dumbbell_Curl/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Incline_Dumbbell_Curl/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -939,6 +977,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Spider_Curl/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Spider_Curl/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -965,6 +1004,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Band_Assisted_Pull-Up/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Band_Assisted_Pull-Up/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -990,6 +1030,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Weighted_Pull_Ups/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Weighted_Pull_Ups/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -1016,6 +1057,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/V-Bar_Pullup/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/V-Bar_Pullup/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -1041,6 +1083,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pullups/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pullups/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -1067,6 +1110,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Chin-Up/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Chin-Up/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -1089,6 +1133,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Straight-Arm_Pulldown/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Straight-Arm_Pulldown/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -1111,6 +1156,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Rope_Straight-Arm_Pulldown/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Rope_Straight-Arm_Pulldown/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -1137,6 +1183,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/V-Bar_Pulldown/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/V-Bar_Pulldown/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": []
  },
  {
@@ -1163,6 +1210,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Wide-Grip_Lat_Pulldown/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Wide-Grip_Lat_Pulldown/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": []
  },
  {
@@ -1189,6 +1237,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Close-Grip_Front_Lat_Pulldown/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Close-Grip_Front_Lat_Pulldown/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": []
  },
  {
@@ -1215,6 +1264,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Underhand_Cable_Pulldowns/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Underhand_Cable_Pulldowns/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -1240,6 +1290,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/One_Arm_Lat_Pulldown/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/One_Arm_Lat_Pulldown/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -1265,6 +1316,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leverage_Iso_Row/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leverage_Iso_Row/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": []
  },
  {
@@ -1290,6 +1342,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Elevated_Cable_Rows/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Elevated_Cable_Rows/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -1314,6 +1367,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leverage_High_Row/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leverage_High_Row/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -1340,6 +1394,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Cable_Rows/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Cable_Rows/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": []
  },
  {
@@ -1366,6 +1421,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_One-arm_Cable_Pulley_Rows/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_One-arm_Cable_Pulley_Rows/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -1391,6 +1447,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/T-Bar_Row_with_Handle/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/T-Bar_Row_with_Handle/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": [
    "sem_flexao_lombar_carregada"
   ]
@@ -1418,6 +1475,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Lying_T-Bar_Row/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Lying_T-Bar_Row/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -1444,6 +1502,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bent_Over_Barbell_Row/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bent_Over_Barbell_Row/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_carga_axial",
    "sem_flexao_lombar_carregada"
@@ -1473,6 +1532,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bent_Over_Two-Dumbbell_Row/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bent_Over_Two-Dumbbell_Row/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_flexao_lombar_carregada"
   ]
@@ -1501,6 +1561,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Smith_Machine_Bent_Over_Row/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Smith_Machine_Bent_Over_Row/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_flexao_lombar_carregada"
   ]
@@ -1529,6 +1590,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Reverse_Grip_Bent-Over_Rows/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Reverse_Grip_Bent-Over_Rows/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": [
    "sem_carga_axial",
    "sem_flexao_lombar_carregada"
@@ -1557,6 +1619,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bodyweight_Mid_Row/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bodyweight_Mid_Row/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -1582,6 +1645,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Inverted_Row_with_Straps/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Inverted_Row_with_Straps/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -1609,6 +1673,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Incline_Row/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Incline_Row/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -1635,6 +1700,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/One-Arm_Dumbbell_Row/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/One-Arm_Dumbbell_Row/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": []
  },
  {
@@ -1659,6 +1725,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Glute_Kickback/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Glute_Kickback/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -1668,7 +1735,6 @@
   "padrao_movimento": "dobradica_quadril",
   "musculo_primario": "gluteos",
   "musculos_secundarios": [
-   "panturrilha",
    "posterior_de_coxa"
   ],
   "equipamento": "barra_banco",
@@ -1684,6 +1750,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Hip_Thrust/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Hip_Thrust/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": [
    "sem_hiperextensao_lombar"
   ]
@@ -1710,6 +1777,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Hip_Extension_with_Bands/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Hip_Extension_with_Bands/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -1734,6 +1802,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/One-Legged_Cable_Kickback/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/One-Legged_Cable_Kickback/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": []
  },
  {
@@ -1758,6 +1827,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Butt_Lift_Bridge/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Butt_Lift_Bridge/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": []
  },
  {
@@ -1767,7 +1837,6 @@
   "padrao_movimento": "dobradica_quadril",
   "musculo_primario": "gluteos",
   "musculos_secundarios": [
-   "panturrilha",
    "posterior_de_coxa"
   ],
   "equipamento": "barra_livre",
@@ -1783,6 +1852,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Glute_Bridge/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Glute_Bridge/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_hiperextensao_lombar"
   ]
@@ -1809,6 +1879,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Single_Leg_Glute_Bridge/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Single_Leg_Glute_Bridge/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -1834,6 +1905,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pull_Through/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pull_Through/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -1859,6 +1931,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Step-up_with_Knee_Raise/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Step-up_with_Knee_Raise/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -1884,6 +1957,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Hyperextensions_With_No_Hyperextension_Bench/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Hyperextensions_With_No_Hyperextension_Bench/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_hiperextensao_lombar"
   ]
@@ -1911,6 +1985,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Hyperextensions_Back_Extensions/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Hyperextensions_Back_Extensions/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_hiperextensao_lombar"
   ]
@@ -1922,7 +1997,6 @@
   "padrao_movimento": "dobradica_quadril",
   "musculo_primario": "lombar",
   "musculos_secundarios": [
-   "panturrilha",
    "antebraco",
    "gluteos",
    "posterior_de_coxa",
@@ -1944,6 +2018,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Deadlift/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Deadlift/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_carga_axial",
    "sem_flexao_lombar_carregada"
@@ -1974,6 +2049,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Rack_Pulls/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Rack_Pulls/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": [
    "sem_carga_axial"
   ]
@@ -2001,6 +2077,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Band_Pull_Apart/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Band_Pull_Apart/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -2023,6 +2100,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Reverse_Flyes/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Reverse_Flyes/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_flexao_lombar_carregada"
   ]
@@ -2047,6 +2125,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Reverse_Machine_Flyes/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Reverse_Machine_Flyes/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": []
  },
  {
@@ -2069,6 +2148,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Rear_Delt_Fly/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Rear_Delt_Fly/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -2093,6 +2173,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Arnold_Dumbbell_Press/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Arnold_Dumbbell_Press/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_desenvolvimento_acima_cabeca",
    "evitar_amplitude_maxima_ombro"
@@ -2120,6 +2201,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leverage_Shoulder_Press/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leverage_Shoulder_Press/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": [
    "sem_desenvolvimento_acima_cabeca"
   ]
@@ -2146,6 +2228,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Shoulder_Press/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Shoulder_Press/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": [
    "sem_desenvolvimento_acima_cabeca"
   ]
@@ -2172,6 +2255,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Dumbbell_Press/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Dumbbell_Press/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": [
    "sem_desenvolvimento_acima_cabeca"
   ]
@@ -2198,6 +2282,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Dumbbell_Press/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Dumbbell_Press/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_desenvolvimento_acima_cabeca",
    "sem_hiperextensao_lombar"
@@ -2225,6 +2310,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Military_Press/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Military_Press/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_desenvolvimento_acima_cabeca",
    "sem_carga_axial",
@@ -2253,6 +2339,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Barbell_Military_Press/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Barbell_Military_Press/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_desenvolvimento_acima_cabeca",
    "sem_hiperextensao_lombar"
@@ -2280,6 +2367,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Machine_Shoulder_Military_Press/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Machine_Shoulder_Military_Press/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": [
    "sem_desenvolvimento_acima_cabeca"
   ]
@@ -2306,6 +2394,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Shoulder_Press/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Shoulder_Press/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": [
    "sem_desenvolvimento_acima_cabeca"
   ]
@@ -2332,6 +2421,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_One-Arm_Shoulder_Press/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_One-Arm_Shoulder_Press/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": [
    "sem_desenvolvimento_acima_cabeca"
   ]
@@ -2358,6 +2448,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Scaption/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Scaption/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -2380,6 +2471,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Front_Plate_Raise/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Front_Plate_Raise/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "evitar_amplitude_maxima_ombro"
   ]
@@ -2404,6 +2496,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Front_Dumbbell_Raise/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Front_Dumbbell_Raise/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "evitar_amplitude_maxima_ombro"
   ]
@@ -2428,6 +2521,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Front_Cable_Raise/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Front_Cable_Raise/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "evitar_amplitude_maxima_ombro"
   ]
@@ -2452,6 +2546,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Lateral_Raise_-_With_Bands/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Lateral_Raise_-_With_Bands/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -2474,6 +2569,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Side_Lateral_Raise/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Side_Lateral_Raise/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": [
    "evitar_amplitude_maxima_ombro"
   ]
@@ -2501,6 +2597,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Seated_Lateral_Raise/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Seated_Lateral_Raise/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "evitar_amplitude_maxima_ombro"
   ]
@@ -2525,6 +2622,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Side_Lateral_Raise/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Side_Lateral_Raise/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "evitar_amplitude_maxima_ombro"
   ]
@@ -2549,6 +2647,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/One-Arm_Side_Laterals/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/One-Arm_Side_Laterals/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "evitar_amplitude_maxima_ombro"
   ]
@@ -2577,6 +2676,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bent_Over_Low-Pulley_Side_Lateral/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bent_Over_Low-Pulley_Side_Lateral/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": [
    "sem_flexao_lombar_carregada"
   ]
@@ -2603,6 +2703,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Face_Pull/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Face_Pull/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -2627,6 +2728,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Upright_Barbell_Row/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Upright_Barbell_Row/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "evitar_amplitude_maxima_ombro"
   ]
@@ -2651,6 +2753,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/External_Rotation_with_Band/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/External_Rotation_with_Band/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -2673,6 +2776,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Barbell_Calf_Raise/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Barbell_Calf_Raise/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_carga_axial"
   ]
@@ -2697,6 +2801,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Dumbbell_Calf_Raise/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Dumbbell_Calf_Raise/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -2719,6 +2824,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Calf_Raises/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Calf_Raises/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": []
  },
  {
@@ -2741,6 +2847,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Smith_Machine_Calf_Raise/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Smith_Machine_Calf_Raise/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_carga_axial"
   ]
@@ -2765,6 +2872,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Calf_Press_On_The_Leg_Press_Machine/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Calf_Press_On_The_Leg_Press_Machine/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": []
  },
  {
@@ -2787,6 +2895,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Calf_Raise/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Calf_Raise/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": []
  },
  {
@@ -2811,6 +2920,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Crossover/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Crossover/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": [
    "evitar_amplitude_maxima_ombro"
   ]
@@ -2837,6 +2947,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Low_Cable_Crossover/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Low_Cable_Crossover/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -2861,6 +2972,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Incline_Dumbbell_Flyes/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Incline_Dumbbell_Flyes/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "evitar_amplitude_maxima_ombro"
   ]
@@ -2885,6 +2997,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Flyes/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Flyes/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": [
    "evitar_amplitude_maxima_ombro"
   ]
@@ -2912,6 +3025,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Incline_Push-Up/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Incline_Push-Up/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_apoio_punho"
   ]
@@ -2939,6 +3053,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Push-Ups_With_Feet_Elevated/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Push-Ups_With_Feet_Elevated/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": [
    "sem_apoio_punho"
   ]
@@ -2966,6 +3081,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pushups/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pushups/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_apoio_punho"
   ]
@@ -2993,6 +3109,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dips_-_Chest_Version/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dips_-_Chest_Version/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "evitar_amplitude_maxima_ombro"
   ]
@@ -3021,6 +3138,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Straight-Arm_Dumbbell_Pullover/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Straight-Arm_Dumbbell_Pullover/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "evitar_amplitude_maxima_ombro",
    "sem_hiperextensao_lombar"
@@ -3049,6 +3167,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Decline_Barbell_Bench_Press/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Decline_Barbell_Bench_Press/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -3074,6 +3193,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Decline_Dumbbell_Bench_Press/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Decline_Dumbbell_Bench_Press/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -3099,6 +3219,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Incline_Bench_Press_-_Medium_Grip/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Incline_Bench_Press_-_Medium_Grip/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": [
    "evitar_amplitude_maxima_ombro"
   ]
@@ -3126,6 +3247,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Incline_Dumbbell_Press/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Incline_Dumbbell_Press/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": [
    "evitar_amplitude_maxima_ombro"
   ]
@@ -3153,6 +3275,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leverage_Incline_Chest_Press/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leverage_Incline_Chest_Press/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": []
  },
  {
@@ -3178,6 +3301,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Chest_Press/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Chest_Press/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -3203,6 +3327,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Bench_Press_-_Medium_Grip/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Bench_Press_-_Medium_Grip/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": [
    "evitar_amplitude_maxima_ombro"
   ]
@@ -3230,6 +3355,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/One_Arm_Dumbbell_Bench_Press/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/One_Arm_Dumbbell_Bench_Press/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -3255,6 +3381,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Bench_Press/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Bench_Press/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": [
    "evitar_amplitude_maxima_ombro"
   ]
@@ -3282,6 +3409,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Bench_Press_with_Neutral_Grip/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Bench_Press_with_Neutral_Grip/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -3307,6 +3435,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Machine_Bench_Press/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Machine_Bench_Press/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": []
  },
  {
@@ -3332,6 +3461,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Smith_Machine_Bench_Press/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Smith_Machine_Bench_Press/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "evitar_amplitude_maxima_ombro"
   ]
@@ -3356,6 +3486,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Butterfly/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Butterfly/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": [
    "evitar_amplitude_maxima_ombro"
   ]
@@ -3384,6 +3515,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Good_Morning/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Good_Morning/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": [
    "sem_carga_axial",
    "sem_flexao_lombar_carregada"
@@ -3409,6 +3541,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Leg_Curl/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Leg_Curl/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": []
  },
  {
@@ -3418,7 +3551,6 @@
   "padrao_movimento": "isolamento",
   "musculo_primario": "posterior_de_coxa",
   "musculos_secundarios": [
-   "panturrilha",
    "gluteos"
   ],
   "equipamento": "ghr",
@@ -3434,6 +3566,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Glute_Ham_Raise/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Glute_Ham_Raise/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -3456,6 +3589,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Leg_Curl/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Leg_Curl/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -3465,7 +3599,6 @@
   "padrao_movimento": "dobradica_quadril",
   "musculo_primario": "posterior_de_coxa",
   "musculos_secundarios": [
-   "panturrilha",
    "gluteos"
   ],
   "equipamento": "banco_hiperextensao",
@@ -3481,6 +3614,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Reverse_Hyperextension/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Reverse_Hyperextension/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": [
    "sem_hiperextensao_lombar"
   ]
@@ -3492,7 +3626,6 @@
   "padrao_movimento": "dobradica_quadril",
   "musculo_primario": "posterior_de_coxa",
   "musculos_secundarios": [
-   "panturrilha",
    "gluteos",
    "lombar"
   ],
@@ -3509,6 +3642,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Romanian_Deadlift/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Romanian_Deadlift/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_carga_axial",
    "sem_flexao_lombar_carregada"
@@ -3542,6 +3676,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Sumo_Deadlift/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Sumo_Deadlift/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_carga_axial",
    "sem_flexao_lombar_carregada"
@@ -3567,6 +3702,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Lying_Leg_Curls/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Lying_Leg_Curls/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": []
  },
  {
@@ -3576,7 +3712,6 @@
   "padrao_movimento": "isolamento",
   "musculo_primario": "posterior_de_coxa",
   "musculos_secundarios": [
-   "panturrilha",
    "gluteos",
    "lombar"
   ],
@@ -3593,6 +3728,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Natural_Glute_Ham_Raise/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Natural_Glute_Ham_Raise/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -3618,6 +3754,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Stiff-Legged_Dumbbell_Deadlift/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Stiff-Legged_Dumbbell_Deadlift/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": [
    "sem_flexao_lombar_carregada"
   ]
@@ -3627,7 +3764,7 @@
   "nome_pt": "Adução de quadril na polia",
   "nome_en": "Cable Hip Adduction",
   "padrao_movimento": "isolamento",
-  "musculo_primario": "quadriceps",
+  "musculo_primario": "adutores",
   "musculos_secundarios": [],
   "equipamento": "polia_baixa",
   "nivel": "iniciante",
@@ -3642,6 +3779,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Hip_Adduction/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Hip_Adduction/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -3651,7 +3789,6 @@
   "padrao_movimento": "unilateral_perna",
   "musculo_primario": "quadriceps",
   "musculos_secundarios": [
-   "panturrilha",
    "gluteos",
    "posterior_de_coxa"
   ],
@@ -3668,6 +3805,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Walking_Lunge/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Walking_Lunge/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_carga_axial",
    "flexao_joelho_limitada"
@@ -3680,7 +3818,6 @@
   "padrao_movimento": "unilateral_perna",
   "musculo_primario": "quadriceps",
   "musculos_secundarios": [
-   "panturrilha",
    "gluteos",
    "posterior_de_coxa"
   ],
@@ -3697,6 +3834,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Lunges/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Lunges/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": [
    "flexao_joelho_limitada"
   ]
@@ -3708,7 +3846,6 @@
   "padrao_movimento": "unilateral_perna",
   "musculo_primario": "quadriceps",
   "musculos_secundarios": [
-   "panturrilha",
    "gluteos",
    "posterior_de_coxa"
   ],
@@ -3725,6 +3862,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Rear_Lunge/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Rear_Lunge/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "flexao_joelho_limitada"
   ]
@@ -3752,6 +3890,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Split_Squat_with_Dumbbells/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Split_Squat_with_Dumbbells/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": [
    "flexao_joelho_limitada"
   ]
@@ -3763,7 +3902,6 @@
   "padrao_movimento": "unilateral_perna",
   "musculo_primario": "quadriceps",
   "musculos_secundarios": [
-   "panturrilha",
    "gluteos",
    "posterior_de_coxa"
   ],
@@ -3780,6 +3918,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Smith_Single-Leg_Split_Squat/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Smith_Single-Leg_Split_Squat/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "flexao_joelho_limitada"
   ]
@@ -3791,7 +3930,6 @@
   "padrao_movimento": "agachamento",
   "musculo_primario": "quadriceps",
   "musculos_secundarios": [
-   "panturrilha",
    "gluteos",
    "posterior_de_coxa",
    "lombar"
@@ -3809,6 +3947,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Squat/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Squat/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "flexao_joelho_limitada"
   ]
@@ -3837,6 +3976,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Front_Squat_Clean_Grip/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Front_Squat_Clean_Grip/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": [
    "sem_carga_axial",
    "flexao_joelho_limitada",
@@ -3850,7 +3990,6 @@
   "padrao_movimento": "agachamento",
   "musculo_primario": "quadriceps",
   "musculos_secundarios": [
-   "panturrilha",
    "antebraco",
    "posterior_de_coxa"
   ],
@@ -3867,6 +4006,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Hack_Squat/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Hack_Squat/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": [
    "sem_carga_axial"
   ]
@@ -3878,7 +4018,6 @@
   "padrao_movimento": "agachamento",
   "musculo_primario": "quadriceps",
   "musculos_secundarios": [
-   "panturrilha",
    "gluteos",
    "posterior_de_coxa"
   ],
@@ -3895,6 +4034,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Hack_Squat/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Hack_Squat/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": [
    "flexao_joelho_limitada"
   ]
@@ -3906,7 +4046,6 @@
   "padrao_movimento": "unilateral_perna",
   "musculo_primario": "quadriceps",
   "musculos_secundarios": [
-   "panturrilha",
    "posterior_de_coxa",
    "lombar"
   ],
@@ -3923,6 +4062,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Side_Split_Squat/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Side_Split_Squat/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": [
    "sem_carga_axial",
    "flexao_joelho_limitada"
@@ -3935,7 +4075,6 @@
   "padrao_movimento": "agachamento",
   "musculo_primario": "quadriceps",
   "musculos_secundarios": [
-   "panturrilha",
    "gluteos",
    "posterior_de_coxa",
    "lombar"
@@ -3953,6 +4092,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Squat/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Squat/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_carga_axial",
    "flexao_joelho_limitada"
@@ -3981,6 +4121,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bodyweight_Squat/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bodyweight_Squat/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "flexao_joelho_limitada"
   ]
@@ -3992,7 +4133,6 @@
   "padrao_movimento": "agachamento",
   "musculo_primario": "quadriceps",
   "musculos_secundarios": [
-   "panturrilha",
    "gluteos",
    "posterior_de_coxa"
   ],
@@ -4009,6 +4149,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Chair_Squat/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Chair_Squat/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -4018,7 +4159,6 @@
   "padrao_movimento": "agachamento",
   "musculo_primario": "quadriceps",
   "musculos_secundarios": [
-   "panturrilha",
    "gluteos",
    "posterior_de_coxa",
    "lombar"
@@ -4036,6 +4176,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Smith_Machine_Squat/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Smith_Machine_Squat/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": [
    "sem_carga_axial",
    "flexao_joelho_limitada"
@@ -4049,7 +4190,6 @@
   "musculo_primario": "quadriceps",
   "musculos_secundarios": [
    "adutores",
-   "panturrilha",
    "gluteos",
    "posterior_de_coxa",
    "lombar"
@@ -4067,6 +4207,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Box_Squat/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Box_Squat/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": [
    "sem_carga_axial"
   ]
@@ -4078,7 +4219,6 @@
   "padrao_movimento": "agachamento",
   "musculo_primario": "quadriceps",
   "musculos_secundarios": [
-   "panturrilha",
    "gluteos",
    "posterior_de_coxa",
    "lombar"
@@ -4096,6 +4236,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Full_Squat/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Full_Squat/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_carga_axial",
    "flexao_joelho_limitada"
@@ -4121,6 +4262,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leg_Extensions/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leg_Extensions/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": [
    "flexao_joelho_limitada"
   ]
@@ -4145,6 +4287,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Single-Leg_Leg_Extension/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Single-Leg_Leg_Extension/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "flexao_joelho_limitada"
   ]
@@ -4156,7 +4299,6 @@
   "padrao_movimento": "agachamento",
   "musculo_primario": "quadriceps",
   "musculos_secundarios": [
-   "panturrilha",
    "gluteos",
    "posterior_de_coxa"
   ],
@@ -4173,6 +4315,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leg_Press/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leg_Press/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": [
    "flexao_joelho_limitada"
   ]
@@ -4184,7 +4327,6 @@
   "padrao_movimento": "agachamento",
   "musculo_primario": "quadriceps",
   "musculos_secundarios": [
-   "panturrilha",
    "gluteos",
    "posterior_de_coxa"
   ],
@@ -4201,6 +4343,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Narrow_Stance_Leg_Press/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Narrow_Stance_Leg_Press/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "flexao_joelho_limitada"
   ]
@@ -4228,6 +4371,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Trap_Bar_Deadlift/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Trap_Bar_Deadlift/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": [
    "sem_carga_axial"
   ]
@@ -4239,7 +4383,6 @@
   "padrao_movimento": "unilateral_perna",
   "musculo_primario": "quadriceps",
   "musculos_secundarios": [
-   "panturrilha",
    "gluteos",
    "posterior_de_coxa",
    "quadriceps"
@@ -4257,6 +4400,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Step_Ups/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Step_Ups/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_carga_axial",
    "flexao_joelho_limitada"
@@ -4269,7 +4413,6 @@
   "padrao_movimento": "unilateral_perna",
   "musculo_primario": "quadriceps",
   "musculos_secundarios": [
-   "panturrilha",
    "gluteos",
    "posterior_de_coxa"
   ],
@@ -4286,6 +4429,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Step_Ups/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Step_Ups/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "flexao_joelho_limitada"
   ]
@@ -4310,6 +4454,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Shrug/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Shrug/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_carga_axial",
    "cervical_sensivel"
@@ -4335,6 +4480,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Shrug/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Shrug/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "cervical_sensivel"
   ]
@@ -4361,6 +4507,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leverage_Shrug/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leverage_Shrug/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "cervical_sensivel"
   ]
@@ -4385,6 +4532,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Shrugs/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Shrugs/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": [
    "cervical_sensivel"
   ]
@@ -4412,6 +4560,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Dumbbell_Upright_Row/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Dumbbell_Upright_Row/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "evitar_amplitude_maxima_ombro"
   ]
@@ -4439,6 +4588,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dips_-_Triceps_Version/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dips_-_Triceps_Version/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "evitar_amplitude_maxima_ombro"
   ]
@@ -4466,6 +4616,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dip_Machine/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dip_Machine/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -4491,6 +4642,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Close-Grip_Barbell_Bench_Press/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Close-Grip_Barbell_Bench_Press/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_extensao_punho"
   ]
@@ -4518,6 +4670,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Close-Grip_Dumbbell_Press/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Close-Grip_Dumbbell_Press/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -4543,6 +4696,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bench_Dips/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bench_Dips/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "evitar_amplitude_maxima_ombro",
    "sem_apoio_punho"
@@ -4568,6 +4722,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Tricep_Dumbbell_Kickback/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Tricep_Dumbbell_Kickback/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -4592,6 +4747,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Overhead_Barbell_Triceps_Extension/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Overhead_Barbell_Triceps_Extension/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_desenvolvimento_acima_cabeca",
    "sem_hiperextensao_lombar"
@@ -4617,6 +4773,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Rope_Overhead_Triceps_Extension/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Rope_Overhead_Triceps_Extension/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_desenvolvimento_acima_cabeca"
   ]
@@ -4641,6 +4798,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Triceps_Press/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Triceps_Press/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_desenvolvimento_acima_cabeca",
    "sem_hiperextensao_lombar"
@@ -4669,6 +4827,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_One-Arm_Dumbbell_Triceps_Extension/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_One-Arm_Dumbbell_Triceps_Extension/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_desenvolvimento_acima_cabeca"
   ]
@@ -4693,6 +4852,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Triceps_Pushdown_-_Rope_Attachment/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Triceps_Pushdown_-_Rope_Attachment/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": []
  },
  {
@@ -4715,6 +4875,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Machine_Triceps_Extension/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Machine_Triceps_Extension/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": []
  },
  {
@@ -4737,6 +4898,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Triceps_Pushdown/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Triceps_Pushdown/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": []
  },
  {
@@ -4759,6 +4921,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Triceps_Pushdown_-_V-Bar_Attachment/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Triceps_Pushdown_-_V-Bar_Attachment/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -4781,6 +4944,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Reverse_Grip_Triceps_Pushdown/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Reverse_Grip_Triceps_Pushdown/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -4805,6 +4969,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/EZ-Bar_Skullcrusher/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/EZ-Bar_Skullcrusher/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": [
    "sem_desenvolvimento_acima_cabeca"
   ]
@@ -4829,6 +4994,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Lying_Triceps_Press/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Lying_Triceps_Press/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_desenvolvimento_acima_cabeca"
   ]
@@ -4853,6 +5019,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Walking_Treadmill/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Walking_Treadmill/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": []
  },
  {
@@ -4875,6 +5042,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Jogging_Treadmill/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Jogging_Treadmill/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": [
    "sem_impacto"
   ]
@@ -4899,6 +5067,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Running_Treadmill/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Running_Treadmill/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": [
    "sem_impacto"
   ]
@@ -4923,6 +5092,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bicycling_Stationary/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bicycling_Stationary/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": []
  },
  {
@@ -4945,6 +5115,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Recumbent_Bike/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Recumbent_Bike/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": []
  },
  {
@@ -4967,6 +5138,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Elliptical_Trainer/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Elliptical_Trainer/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": []
  },
  {
@@ -4989,6 +5161,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Stairmaster/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Stairmaster/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": [
    "flexao_joelho_limitada"
   ]
@@ -5013,6 +5186,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Rowing_Stationary/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Rowing_Stationary/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": [
    "sem_flexao_lombar_carregada"
   ]
@@ -5037,6 +5211,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Rope_Jumping/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Rope_Jumping/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_impacto"
   ]
@@ -5061,6 +5236,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Trail_Running_Walking/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Trail_Running_Walking/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": []
  },
  {
@@ -5086,6 +5262,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leverage_Chest_Press/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leverage_Chest_Press/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": []
  },
  {
@@ -5111,6 +5288,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Smith_Machine_Incline_Bench_Press/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Smith_Machine_Incline_Bench_Press/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "evitar_amplitude_maxima_ombro"
   ]
@@ -5138,6 +5316,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Cable_Chest_Press/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Cable_Chest_Press/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -5162,6 +5341,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Incline_Cable_Flye/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Incline_Cable_Flye/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "evitar_amplitude_maxima_ombro"
   ]
@@ -5189,6 +5369,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Kneeling_High_Pulley_Row/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Kneeling_High_Pulley_Row/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -5215,6 +5396,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Full_Range-Of-Motion_Lat_Pulldown/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Full_Range-Of-Motion_Lat_Pulldown/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -5240,6 +5422,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bent_Over_Two-Dumbbell_Row_With_Palms_In/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bent_Over_Two-Dumbbell_Row_With_Palms_In/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_flexao_lombar_carregada"
   ]
@@ -5267,6 +5450,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Incline_Bench_Pull/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Incline_Bench_Pull/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -5291,6 +5475,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Cable_Shoulder_Press/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Cable_Shoulder_Press/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": [
    "sem_desenvolvimento_acima_cabeca"
   ]
@@ -5317,6 +5502,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Smith_Machine_Overhead_Shoulder_Press/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Smith_Machine_Overhead_Shoulder_Press/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_desenvolvimento_acima_cabeca"
   ]
@@ -5341,6 +5527,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Front_Two-Dumbbell_Raise/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Front_Two-Dumbbell_Raise/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "evitar_amplitude_maxima_ombro"
   ]
@@ -5368,6 +5555,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Rope_Rear-Delt_Rows/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Rope_Rear-Delt_Rows/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -5390,6 +5578,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/External_Rotation_with_Cable/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/External_Rotation_with_Cable/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -5416,6 +5605,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Plie_Dumbbell_Squat/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Plie_Dumbbell_Squat/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": []
  },
  {
@@ -5441,6 +5631,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Narrow_Stance_Hack_Squats/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Narrow_Stance_Hack_Squats/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "flexao_joelho_limitada"
   ]
@@ -5468,6 +5659,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Squat_To_A_Bench/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Squat_To_A_Bench/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -5493,6 +5685,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Lunge/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Lunge/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_carga_axial",
    "flexao_joelho_limitada"
@@ -5521,6 +5714,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Smith_Machine_Stiff-Legged_Deadlift/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Smith_Machine_Stiff-Legged_Deadlift/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_flexao_lombar_carregada"
   ]
@@ -5545,6 +5739,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Band_Hip_Adductions/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Band_Hip_Adductions/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -5567,6 +5762,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Seated_One-Leg_Calf_Raise/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Seated_One-Leg_Calf_Raise/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -5589,6 +5785,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Seated_Calf_Raise/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Seated_Calf_Raise/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -5611,6 +5808,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Machine_Preacher_Curls/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Machine_Preacher_Curls/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -5633,6 +5831,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Dumbbell_Curl/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Dumbbell_Curl/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -5657,6 +5856,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Alternate_Hammer_Curl/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Alternate_Hammer_Curl/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -5679,6 +5879,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Two-Arm_Dumbbell_Preacher_Curl/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Two-Arm_Dumbbell_Preacher_Curl/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  },
  {
@@ -5701,6 +5902,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Triceps_Overhead_Extension_with_Rope/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Triceps_Overhead_Extension_with_Rope/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "evitar_amplitude_maxima_ombro"
   ]
@@ -5725,6 +5927,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_One_Arm_Tricep_Extension/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_One_Arm_Tricep_Extension/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -5747,6 +5950,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Dumbbell_Triceps_Extension/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Dumbbell_Triceps_Extension/1.jpg"
   ],
+  "familiaridade": "basico",
   "contraindicacoes": [
    "sem_desenvolvimento_acima_cabeca",
    "evitar_amplitude_maxima_ombro"
@@ -5775,6 +5979,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Smith_Machine_Close-Grip_Bench_Press/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Smith_Machine_Close-Grip_Bench_Press/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": [
    "sem_extensao_punho"
   ]
@@ -5799,6 +6004,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Dumbbell_Palms-Up_Wrist_Curl/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Dumbbell_Palms-Up_Wrist_Curl/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": [
    "sem_extensao_punho"
   ]
@@ -5823,6 +6029,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Dumbbell_Palms-Down_Wrist_Curl/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Dumbbell_Palms-Down_Wrist_Curl/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": [
    "sem_extensao_punho"
   ]
@@ -5847,6 +6054,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Wrist_Curl/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Wrist_Curl/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": [
    "sem_extensao_punho"
   ]
@@ -5871,6 +6079,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Rope_Crunch/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Rope_Crunch/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "sem_flexao_lombar_carregada"
   ]
@@ -5895,6 +6104,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cross-Body_Crunch/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cross-Body_Crunch/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": [
    "cervical_sensivel"
   ]
@@ -5919,6 +6129,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Side_Bend/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Side_Bend/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -5943,6 +6154,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Cable_Lift/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Cable_Lift/1.jpg"
   ],
+  "familiaridade": "especifico",
   "contraindicacoes": []
  },
  {
@@ -5965,6 +6177,7 @@
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bent-Knee_Hip_Raise/0.jpg",
    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bent-Knee_Hip_Raise/1.jpg"
   ],
+  "familiaridade": "comum",
   "contraindicacoes": []
  }
 ]

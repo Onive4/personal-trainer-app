@@ -1,6 +1,8 @@
 import {
   SINAIS_ALERTA,
   conhecimentoDe,
+  focoDe,
+  type Foco,
   type Conhecimento,
   type AtividadeDiaria,
   type Estresse,
@@ -26,7 +28,8 @@ export interface FormAnamnese {
     estresse: Estresse | null
     atividade_diaria: AtividadeDiaria | null
   }
-  objetivo: { objetivo: Objetivo | null; musculos_prioritarios: string[] }
+  /** foco começa vazio e a etapa de objetivo já marca a sugestão (focoSugerido). */
+  objetivo: { objetivo: Objetivo | null; foco: Foco | null; musculos_prioritarios: string[] }
 }
 
 export const ETAPAS = [
@@ -44,7 +47,11 @@ export function formInicial(perfil: Profile | undefined, anterior: RespostasAnam
   if (anterior) {
     const copia = structuredClone(anterior)
     const { padroes_dominados: _p, ...historico } = copia.historico
-    return { ...copia, historico: { ...historico, conhecimento: conhecimentoDe(anterior) } }
+    return {
+      ...copia,
+      historico: { ...historico, conhecimento: conhecimentoDe(anterior) },
+      objetivo: { ...copia.objetivo, foco: focoDe(anterior) },
+    }
   }
   return {
     identificacao: {
@@ -58,7 +65,7 @@ export function formInicial(perfil: Profile | undefined, anterior: RespostasAnam
     familiar: { cardiovascular_precoce: null, diabetes: null, hipertensao: null },
     lesoes: [],
     contexto: { dias_semana: null, minutos_sessao: null, horas_sono: null, estresse: null, atividade_diaria: null },
-    objetivo: { objetivo: null, musculos_prioritarios: [] },
+    objetivo: { objetivo: null, foco: null, musculos_prioritarios: [] },
   }
 }
 
@@ -96,7 +103,8 @@ export function pendenciaDaEtapa(etapa: number, f: FormAnamnese, hoje: string): 
       return null
     }
     case 6:
-      return f.objetivo.objetivo ? null : 'Escolha o objetivo principal.'
+      if (!f.objetivo.objetivo) return 'Escolha o objetivo principal.'
+      return f.objetivo.foco ? null : 'Escolha onde você quer mais resultado.'
     default:
       return null
   }
@@ -128,6 +136,10 @@ export function montarRespostas(f: FormAnamnese): RespostasAnamnese {
       estresse: c.estresse!,
       atividade_diaria: c.atividade_diaria!,
     },
-    objetivo: { objetivo: f.objetivo.objetivo!, musculos_prioritarios: f.objetivo.musculos_prioritarios.slice(0, 2) },
+    objetivo: {
+      objetivo: f.objetivo.objetivo!,
+      foco: f.objetivo.foco!,
+      musculos_prioritarios: f.objetivo.musculos_prioritarios.slice(0, 3),
+    },
   }
 }

@@ -151,6 +151,8 @@ export interface PropostaLocal {
   gym_id: string
   anamnese_id: string
   gerada_em: string
+  /** VERSAO_MOTOR de quando foi gerada: proposta de motor antigo é refeita ao abrir. */
+  motor?: number
   /** Proposta de próxima fase (seção 9): o diagnóstico e o que ele mudou na montagem. */
   fase?: { revisao: DiagnosticoFase; travados: string[]; enfase: string[] }
 }

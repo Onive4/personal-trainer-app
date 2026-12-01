@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { restricoesDasLesoes } from '../../engine/anamnese'
+import { focoDe, restricoesDasLesoes } from '../../engine/anamnese'
 import { Button } from '../../ui/Button'
 import { TextField } from '../../ui/TextField'
 import { Tela } from '../../ui/Tela'
 import { formatarData, hojeSP } from '../../ui/datas'
 import { anamneseAtual, registrarLiberacao } from '../perfil/registros'
-import { PERGUNTA_ALERTA, ROTULO_CONSTRAINT, ROTULO_NIVEL, ROTULO_OBJETIVO, MUSCULOS } from './rotulos'
+import { PERGUNTA_ALERTA, ROTULO_CONSTRAINT, ROTULO_FOCO, ROTULO_NIVEL, ROTULO_OBJETIVO, MUSCULOS } from './rotulos'
 
 interface Props {
   userId: string
@@ -76,7 +76,8 @@ export function ResumoScreen({ userId, onVoltar, onRefazer, onNutricao }: Props)
         <Item rotulo="Nível" valor={ROTULO_NIVEL[anamnese.nivel]} />
         <Item rotulo="Objetivo" valor={ROTULO_OBJETIVO[anamnese.objetivo]} />
         <Item rotulo="Treinos por semana" valor={`${r.contexto.dias_semana} × ${r.contexto.minutos_sessao} min`} />
-        <Item rotulo="Prioridade" valor={prioritarios.length ? prioritarios.join(', ') : 'Equilibrado'} />
+        <Item rotulo="Foco" valor={ROTULO_FOCO[focoDe(r)].rotulo} />
+        {prioritarios.length > 0 && <Item rotulo="Músculos em especial" valor={prioritarios.join(', ')} />}
       </dl>
 
       <section className="flex flex-col gap-2">

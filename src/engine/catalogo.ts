@@ -4,6 +4,13 @@
  */
 import type { Constraint, Nivel } from './anamnese'
 
+/**
+ * Quão conhecido é o exercício numa academia brasileira (classificação manual,
+ * scripts/curadoria/c6_familiaridade.cjs). O gerador prefere os básicos e só usa
+ * um específico se não houver outra opção; na troca manual todos aparecem.
+ */
+export type Familiaridade = 'basico' | 'comum' | 'especifico'
+
 export interface Exercicio {
   slug: string
   nome_pt: string
@@ -15,6 +22,7 @@ export interface Exercicio {
   nivel: Nivel
   mecanica: string | null
   unilateral: boolean
+  familiaridade: Familiaridade
   instrucoes_pt: string[]
   imagens: string[]
   contraindicacoes: string[]

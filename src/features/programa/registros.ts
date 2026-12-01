@@ -2,8 +2,8 @@
  * Proposta e aprovação do bloco. A proposta fica só no aparelho; aprovar grava
  * programa, mesociclo e slots no Dexie e na fila na mesma transação.
  */
-import { conhecimentoDe, podeGerarPrograma } from '../../engine/anamnese'
-import { montarMesociclo, type PropostaMesociclo, type SlotProposto } from '../../engine/builder'
+import { conhecimentoDe, focoDe, podeGerarPrograma } from '../../engine/anamnese'
+import { montarMesociclo, VERSAO_MOTOR, type PropostaMesociclo, type SlotProposto } from '../../engine/builder'
 import type { Exercicio } from '../../engine/catalogo'
 import { slotsVigentes } from '../../engine/progression'
 import {
@@ -75,6 +75,7 @@ export async function gerarProposta(
     dias_semana: r.contexto.dias_semana,
     minutos_sessao: r.contexto.minutos_sessao,
     musculos_prioritarios: fase?.enfase ?? r.objetivo.musculos_prioritarios,
+    foco: focoDe(r),
     conhecimento: conhecimentoDe(r),
     constraints: anamnese.constraints,
     equipamentos: gym.equipamentos,
@@ -91,6 +92,7 @@ export async function gerarProposta(
     gym_id: gym.id,
     anamnese_id: anamnese.id,
     gerada_em: agora(),
+    motor: VERSAO_MOTOR,
     ...(fase ? { fase } : {}),
   }
   await db.propostas.put(local)

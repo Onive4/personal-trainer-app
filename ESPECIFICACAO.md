@@ -143,7 +143,7 @@ sync_outbox         id, tabela, operacao, payload (jsonb), tentativas, status
 4. **Histórico familiar** — doença cardiovascular precoce (homens antes dos 55, mulheres antes dos 65), diabetes, hipertensão.
 5. **Lesões e limitações** — por região (ombro, cervical, lombar, quadril, joelho, tornozelo, punho/cotovelo), com status (ativa / em reabilitação / resolvida) e movimentos que provocam dor.
 6. **Contexto** — dias disponíveis por semana, minutos por sessão, academia ativa, horas de sono, nível de estresse, atividade diária fora do treino.
-7. **Objetivo** — hipertrofia, força, emagrecimento, condicionamento ou saúde geral, mais até dois músculos prioritários.
+7. **Objetivo** — hipertrofia, força, emagrecimento, condicionamento ou saúde geral; onde quer mais resultado (pernas e glúteos, parte de cima ou corpo todo por igual); e, opcional, até três músculos em especial.
 
 ### 5.2 Lógica de triagem
 
@@ -172,17 +172,19 @@ O PAR-Q+ é material protegido por direito autoral e sua licença exige uso do q
 | Intermediário (6–24 meses) | 12–18 | 2x |
 | Avançado (> 24 meses) | 16–22 | 2x |
 
-Músculos prioritários entram no topo da faixa; os demais no piso. O teto nunca é ultrapassado na montagem inicial — subir volume é uma das intervenções reservadas para quando o platô aparecer.
+Músculos prioritários (os do foco e os escolhidos) entram no topo da faixa; os demais no piso. Com foco em uma metade do corpo, os grupos da outra metade ficam em manutenção: de ~2/3 do piso até o piso (intermediário: 8–12). O teto nunca é ultrapassado na montagem inicial — subir volume é uma das intervenções reservadas para quando o platô aparecer.
 
 ### 6.2 Divisão por dias disponíveis
 
-| Dias | Divisão |
-|---|---|
-| 2 | Corpo inteiro A / B |
-| 3 | Corpo inteiro A / B / C |
-| 4 | Superior / Inferior, duas vezes |
-| 5 | Superior / Inferior / Empurrar / Puxar / Pernas |
-| 6 | Empurrar / Puxar / Pernas, duas vezes |
+| Dias | Corpo todo por igual | Pernas e glúteos | Parte de cima |
+|---|---|---|---|
+| 2 | Corpo inteiro A / B | Corpo inteiro A / B com mais perna | Corpo inteiro A / B |
+| 3 | Corpo inteiro A / B / C | Pernas / Cima / Glúteos e posterior | Cima / Pernas / Cima |
+| 4 | Cima / Pernas, duas vezes | Pernas / Cima / Glúteos e posterior / Cima | Cima / Pernas, duas vezes |
+| 5 | Cima / Pernas, duas vezes + corpo inteiro | 3 de pernas e glúteos + 2 de cima | Empurrar / Puxar / Pernas / Cima / Pernas |
+| 6 | Cima / Pernas, duas vezes + 2 corpo inteiro | 3 de pernas e glúteos + 2 de cima + 1 corpo inteiro | Empurrar / Puxar / Pernas, duas vezes |
+
+Nos dias de pernas e glúteos, glúteo tem exercício próprio (elevação de quadril, abdutora, glúteo na polia), não só o trabalho indireto do agachamento.
 
 ### 6.3 Faixas de repetição por objetivo
 
@@ -202,7 +204,7 @@ Toda semana precisa cobrir: agachamento, dobradiça de quadril, empurrar horizon
 ### 6.5 Seleção de exercício por slot
 
 Filtro (eliminatório): equipamento disponível na academia ativa → nenhuma contraindicação ativa → nível compatível.
-Ordenação: padrão de movimento pedido pelo slot → exercício já dominado pelo usuário → variação diferente da usada no mesociclo anterior (evita repetir o mesmo estímulo bloco após bloco).
+Ordenação: padrão de movimento pedido pelo slot → exercício conhecido (básico, comum ou específico; ver "Revisão do gerador" no M5) adequado ao conhecimento declarado → variação diferente da usada no mesociclo anterior (evita repetir o mesmo estímulo bloco após bloco).
 
 ---
 
@@ -426,6 +428,14 @@ Decisões do M5 (migração `0012`, motor em `src/engine/progression.ts`, `plate
 - **Respostas:** D → "Uma semana com menos séries" (`sessions.volume_pct` = 80 por uma volta de treinos). B ou degrau 4 → semana leve adiantada: as próximas sessões são da semana leve e, depois de uma volta, a fase termina. A/C → escada por exercício: 1) nova faixa (8–12 → 5–8; faixa baixa sobe); 2) trocar por um parecido (mesmo padrão e músculo, disponível e ainda não usado no treino); 3) +2 séries se o grupo ficar até o teto do nível; 4) semana leve adiantada. Degrau sem opção é pulado.
 - **Nada sem aprovação:** o motor calcula as sugestões no aparelho; a pessoa vê cartão com título, motivo, "Aceitar" e "Agora não". `interventions` (append-only) grava a resposta com gatilho, degrau, tipo, título e motivo. Recusada não volta até haver um treino novo. Aceitar faixa, troca ou séries cria slot novo com `substituiu_slot_id`; o treino passa a usar só os slots em vigor. "Mudanças nesta fase" lista os ajustes aceitos.
 - **Fim da fase:** treinos feitos ÷ previstos, recordes, melhor série no começo e no fim de cada exercício (evoluiu > +2%, travou, caiu < −2%), músculos que evoluíram e travaram, peso no começo e no fim. "Ver a próxima fase" monta a proposta com foco em até 2 músculos (um que travou + os escolhidos no questionário) e evita os exercícios que travaram (−6 na pontuação, motivo "no lugar de um exercício que parou de evoluir"). A proposta mostra "Montado a partir da fase que terminou"; aprovar marca a fase anterior como concluída e guarda o diagnóstico no novo mesociclo.
+
+Revisão do gerador depois do primeiro uso real (migração `0013`, `src/engine/builder.ts`, `volume.ts`, `scripts/curadoria/c6_familiaridade.cjs`). Os treinos dos dois saíram parecidos: o foco em glúteo e quadríceps virou um exercício a mais numa semana com 4 treinos de parte de cima de 6; apareceram exercícios raros (face pull, Pallof press, pull-through) para quem conhece poucos aparelhos; e barra fixa e flexão ganhavam ponto como "peso livre".
+- **Foco do treino** (`respostas.objetivo.foco`): "Onde você quer mais resultado?" — pernas e glúteos, parte de cima ou corpo todo por igual. O sexo só define a opção que já vem marcada (feminino → pernas e glúteos; masculino → corpo todo); a pessoa troca. O foco escolhe a divisão (tabela 6.2) e põe os grupos dele no topo da faixa; a outra metade fica em manutenção (6.1) e o tempo que sobra vai para o aeróbico, em vez de subir bíceps e tríceps até o meio da faixa. Músculos em especial: até 3 (antes 2). Anamneses antigas deduzem o foco pelos músculos escolhidos (todos de perna → pernas e glúteos; todos de cima → parte de cima).
+- **Familiaridade do catálogo** (classificação manual de 237 exercícios): básico (68 — o que toda academia brasileira usa: supino, puxada, remada baixa, leg press, extensora, flexora, hack, elevação de quadril, abdutora, elevação lateral, rosca, tríceps na polia, abdominal), comum (108) e específico (61 — variações raras e de reabilitação). Pontos na escolha: não conhece → básico +8, comum −4; conhece alguns → básico +6; conhece bem → básico +3, comum +2; específico −20 para todos (só entra sem alternativa; na troca manual aparece normalmente, depois dos mais conhecidos). Variedade: exercício ainda não usado na semana vale 0 / 5 / 10 conforme o conhecimento.
+- **Peso do corpo na academia:** barra fixa, paralelas, flexão, elástico e afins perdem 5 pontos fora do abdômen; "peso livre" (+1 para quem conhece bem) é só barra, halteres e anilha.
+- **Volume:** acessório para em 4 séries (composto em 5). No corte do teto, sai primeiro o tipo de exercício mais repetido na semana e do dia mais cheio; grupo sem corte possível (ex.: tirar puxada quebraria puxar ≥ empurrar) é retomado depois dos outros cortes. Abdutora conta como glúteo.
+- **Catálogo:** adução na polia passa a ter adutores como músculo primário (estava como quadríceps); panturrilha deixa de ser secundária de agachamento, leg press, terra e elevação de quadril (ela só estabiliza).
+- **Proposta guardada:** leva a versão do motor (`VERSAO_MOTOR` = 2) e é refeita ao abrir se o motor, o questionário ou a academia mudaram.
 
 
 **M6 — Dashboards**

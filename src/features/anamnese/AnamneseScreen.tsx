@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { db } from '../../db/schema'
-import { REGIOES, ROTULO_REGIAO, SINAIS_ALERTA, type Lesao, type Regiao } from '../../engine/anamnese'
+import { REGIOES, ROTULO_REGIAO, SINAIS_ALERTA, focoSugerido, type Lesao, type Regiao } from '../../engine/anamnese'
 import { Button } from '../../ui/Button'
 import { EscolhaUma, EscolhaVarias, SimNao } from '../../ui/Escolha'
 import { NumberField } from '../../ui/NumberField'
@@ -15,6 +15,7 @@ import {
   PERGUNTA_ALERTA,
   ROTULO_ATIVIDADE,
   ROTULO_ESTRESSE,
+  ROTULO_FOCO,
   ROTULO_MOVIMENTO,
   ROTULO_OBJETIVO,
 } from './rotulos'
@@ -343,6 +344,11 @@ function Contexto({ form, set }: EtapaProps) {
 function ObjetivoEtapa({ form, set }: EtapaProps) {
   const o = form.objetivo
   const muda = (p: Partial<FormAnamnese['objetivo']>) => set({ ...form, objetivo: { ...o, ...p } })
+  // Primeira vez nesta etapa: já vem marcado o foco mais comum para o perfil. A pessoa troca se quiser.
+  const sugerido = focoSugerido(form.identificacao.sexo)
+  useEffect(() => {
+    if (!o.foco) set({ ...form, objetivo: { ...o, foco: sugerido } })
+  }, [o.foco])
   return (
     <>
       <EscolhaUma
@@ -355,11 +361,27 @@ function ObjetivoEtapa({ form, set }: EtapaProps) {
         valor={o.objetivo}
         onChange={(objetivo) => muda({ objetivo })}
       />
+      <div className="flex flex-col gap-2">
+        <EscolhaUma
+          rotulo="Onde você quer mais resultado?"
+          colunas={1}
+          opcoes={(['inferior', 'superior', 'equilibrado'] as const).map((v) => ({
+            valor: v,
+            rotulo: ROTULO_FOCO[v].rotulo,
+            detalhe: ROTULO_FOCO[v].detalhe,
+          }))}
+          valor={o.foco ?? null}
+          onChange={(foco) => muda({ foco })}
+        />
+        <p className="text-sm text-neutral-400">
+          Já vem marcado o mais comum para o seu perfil. Troque se o seu objetivo for outro.
+        </p>
+      </div>
       <EscolhaVarias
-        rotulo={`Músculos prioritários (até 2) — ${o.musculos_prioritarios.length}/2`}
+        rotulo={`Algum músculo em especial? Opcional, até 3 — ${o.musculos_prioritarios.length}/3`}
         opcoes={MUSCULOS}
         valores={o.musculos_prioritarios}
-        maximo={2}
+        maximo={3}
         onChange={(musculos_prioritarios) => muda({ musculos_prioritarios })}
       />
     </>
