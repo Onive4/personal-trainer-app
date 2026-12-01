@@ -107,8 +107,9 @@ slots               id, mesocycle_id, profile_id, dia, ordem, exercise_id, padra
 sessions            id, mesocycle_id, profile_id, dia, semana, data_prevista,
                     data_realizada, readiness (jsonb), status (em_andamento |
                     concluida | abandonada), trocas (jsonb), esforcos (jsonb:
-                    slot_id → leve | na_medida | pesado), gym_id, iniciada_em,
-                    terminada_em, created_at, updated_at
+                    slot_id → leve | na_medida | pesado), volume_pct,
+                    pausas (jsonb: [{ de, ate }], ate nulo = pausado agora),
+                    gym_id, iniciada_em, terminada_em, created_at, updated_at
 set_logs            id, session_id, slot_id, exercise_id, serie_num, tipo_carga
                     (kg | placas | peso_corporal | elastico | tempo), carga, placas, reps,
                     rir, minutos (só tempo), e1rm, recorde, gym_id, maquina_label,
@@ -436,6 +437,14 @@ Revisão do gerador depois do primeiro uso real (migração `0013`, `src/engine/
 - **Volume:** acessório para em 4 séries (composto em 5). No corte do teto, sai primeiro o tipo de exercício mais repetido na semana e do dia mais cheio; grupo sem corte possível (ex.: tirar puxada quebraria puxar ≥ empurrar) é retomado depois dos outros cortes. Abdutora conta como glúteo.
 - **Catálogo:** adução na polia passa a ter adutores como músculo primário (estava como quadríceps); panturrilha deixa de ser secundária de agachamento, leg press, terra e elevação de quadril (ela só estabiliza).
 - **Proposta guardada:** leva a versão do motor (`VERSAO_MOTOR` = 2) e é refeita ao abrir se o motor, o questionário ou a academia mudaram.
+
+Revisão da tela do treino depois do primeiro uso real (migração `0014`, `src/engine/tempo.ts`, `src/features/sessao/`). Um treino aberto de manhã só para olhar e terminado à noite deu 8 h de duração (a conta era "Começar" → "Terminar"); e o "Próximo exercício" voltava para o primeiro que faltava, mesmo que ele tivesse sido pulado por estar ocupado.
+- **Ver antes de começar:** em "Treino de hoje", o dia escolhido mostra os exercícios, séries e repetições. O tempo só começa em "Começar treino".
+- **Duração = tempo ativo** (`duracaoAtiva`): tira as pausas (`sessions.pausas`) e limita cada trecho sem registro — até 15 min antes da primeira série, 20 min entre séries (o aeróbico soma os minutos dele, porque é registrado de uma vez) e 10 min da última série até "Terminar". Em andamento, o trecho final usa os 20 min (15 se ainda não há série). Vale também para sessões antigas, que não têm pausas. Não pausa sozinho ao sair da tela: celular bloqueado e app de música no meio do treino são o caso normal.
+- **Relógio e pausa:** "Tempo de treino" no topo com "Pausar"; pausado, uma faixa "Treino pausado · Continuar" e o descanso para. Registrar uma série continua o treino; terminar fecha a pausa aberta.
+- **Cancelar:** sem nenhuma série registrada, "Abriu sem querer? Cancelar este treino" (dois toques) marca a sessão como `abandonada` — não conta para a sequência nem para a fase.
+- **Ordem livre:** "Pular por agora · fazer depois" leva ao próximo exercício que falta, sem marcar nada; na lista ("escolher") o pulado aparece como "para depois". "Próximo exercício" segue em frente a partir do atual e só no fim da lista volta aos que ficaram. O exercício aberto sobrevive a recarregar a página (`sessionStorage`).
+- **Fiz todas iguais:** depois da primeira série, um toque registra as séries que faltam com o mesmo peso e repetições da última feita (uma linha de `set_logs` por série, como se fossem registradas uma a uma).
 
 
 **M6 — Dashboards**

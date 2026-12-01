@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
   descansoSegundos,
@@ -12,6 +12,7 @@ import {
   type TipoCarga,
 } from '../../engine/progression'
 import { alternativas } from '../../engine/substitution'
+import { duracaoAtiva, estaPausada } from '../../engine/tempo'
 import { db, type Session, type SetLog, type Slot } from '../../db/schema'
 import { num } from '../../ui/datas'
 import { useCatalogo } from '../exercicios/useCatalogo'
@@ -19,8 +20,18 @@ import { anamneseAtual } from '../perfil/registros'
 import { academiaAtiva } from '../academias/registros'
 import { BarraDescanso, useDescanso, useTelaAcesa } from './Descanso'
 import { progressaoDoExercicio } from '../progresso/registros'
-import { avaliarExercicio, desfazerSerie, registrarSerie, terminarSessao, trocarHoje, ultimasVezes } from './registros'
-import { textoSerie } from './rotulos'
+import {
+  abandonarSessao,
+  avaliarExercicio,
+  continuarSessao,
+  desfazerSerie,
+  pausarSessao,
+  registrarSerie,
+  terminarSessao,
+  trocarHoje,
+  ultimasVezes,
+} from './registros'
+import { textoDuracao, textoSerie } from './rotulos'
 
 interface Props {
   sessao: Session
@@ -76,7 +87,11 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
     return { meso, slots, logs, ultimas, progressoes, anamnese, gym }
   }, [sessao, porSlug])
 
-  const [escolhido, setEscolhido] = useState<number | null>(null)
+  // O exercício aberto sobrevive a recarregar a página: quem pulou um não volta para ele sem querer.
+  const chaveEscolhido = `treino:${sessao.id}:exercicio`
+  const [escolhidoId, setEscolhidoId] = useState<string | null>(() => sessionStorage.getItem(chaveEscolhido))
+  const [pulados, setPulados] = useState<ReadonlySet<string>>(new Set())
+  const [confirmarCancelar, setConfirmarCancelar] = useState(false)
   const [tipos, setTipos] = useState<Record<string, TipoCarga>>({})
   const [extras, setExtras] = useState<Record<string, number>>({})
   const [edicao, setEdicao] = useState<{ chave: string; v: Valores } | null>(null)
@@ -101,8 +116,26 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
   const completo = (s: Slot) => feitasDe(s).length >= planejadas(s)
   const faltam = slots.reduce((t, s) => t + Math.max(0, planejadas(s) - feitasDe(s).length), 0)
   const primeiroAberto = Math.max(0, slots.findIndex((s) => !completo(s)))
-  const idx = Math.min(escolhido ?? primeiroAberto, slots.length - 1)
+  const escolhidoIdx = escolhidoId ? slots.findIndex((s) => s.id === escolhidoId) : -1
+  const idx = escolhidoIdx >= 0 ? escolhidoIdx : Math.min(primeiroAberto, slots.length - 1)
   const slot = slots[idx]
+  const pausada = estaPausada(sessao)
+
+  /** O próximo exercício que falta, seguindo em frente; no fim da lista, volta aos que ficaram para trás. */
+  const proximoPendente = (de: number) => {
+    for (let k = 1; k < slots.length; k++) {
+      const j = (de + k) % slots.length
+      if (!completo(slots[j]!)) return j
+    }
+    return -1
+  }
+
+  const setEscolhido = (i: number) => {
+    const id = slots[i]?.id
+    if (!id) return
+    setEscolhidoId(id)
+    sessionStorage.setItem(chaveEscolhido, id)
+  }
 
   const terminar = async () => {
     if (faltam > 0 && !confirmarFim) {
@@ -110,8 +143,25 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
       return
     }
     descanso.pular()
+    sessionStorage.removeItem(chaveEscolhido)
     await terminarSessao(sessao)
     onIr(`/treino/fim/${sessao.id}`, true)
+  }
+
+  const cancelar = async () => {
+    if (!confirmarCancelar) {
+      setConfirmarCancelar(true)
+      return
+    }
+    descanso.pular()
+    sessionStorage.removeItem(chaveEscolhido)
+    await abandonarSessao(sessao)
+    onVoltar()
+  }
+
+  const pausar = async () => {
+    descanso.pular()
+    await pausarSessao(sessao)
   }
 
   const irPara = (i: number) => {
@@ -121,6 +171,13 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
     setLista(false)
     setAjuda(false)
     window.scrollTo(0, 0)
+  }
+
+  const pular = () => {
+    const j = proximoPendente(idx)
+    if (j < 0) return
+    setPulados(new Set(pulados).add(slots[idx]!.id))
+    irPara(j)
   }
 
   if (!slot) {
@@ -183,6 +240,8 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
     // Fica neste exercício até a pessoa pedir o próximo (para ver o "Como foi?").
     setEscolhido(idx)
     try {
+      // Registrar uma série é sinal de que o treino voltou.
+      if (pausada) await continuarSessao(sessao)
       const log = await registrarSerie(
         sessao,
         { slot, exercise_id: exId, serie_num: serieNum, tipo_carga: tipo, carga: v.carga, placas: v.placas, reps: v.reps, rir: null, minutos: v.minutos },
@@ -199,6 +258,43 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
       const proximoEhAerobico = proximaNum >= total && slots[idx + 1]?.tipo === 'aerobico'
       if (!aerobico && !acabouTudo && !proximoEhAerobico) descanso.iniciar(descansoSegundos(slot.tipo))
       else descanso.pular()
+    } finally {
+      setGravando(false)
+    }
+  }
+
+  // "Fiz todas iguais": as séries que faltam, com o peso e as repetições da última feita.
+  const base = feitas.at(-1)
+  const restantes = Array.from({ length: Math.max(0, planejadas(slot) - proximaNum + 1) }, (_, i) => proximaNum + i).filter(
+    (n) => !numsFeitos.has(n),
+  )
+  const podeRepetir = !aerobico && !editando && !!base && restantes.length > 0
+
+  const repetirIguais = async () => {
+    if (gravando || !base) return
+    setGravando(true)
+    setEscolhido(idx)
+    try {
+      if (pausada) await continuarSessao(sessao)
+      let recorde: string | null = null
+      for (const n of restantes) {
+        const log = await registrarSerie(sessao, {
+          slot,
+          exercise_id: exId,
+          serie_num: n,
+          tipo_carga: base.tipo_carga,
+          carga: base.carga,
+          placas: base.placas,
+          reps: base.reps,
+          rir: null,
+          minutos: null,
+        })
+        if (log.tipoRecorde) recorde = log.tipoRecorde
+      }
+      setEdicao(null)
+      if (faltam > restantes.length) descanso.iniciar(descansoSegundos(slot.tipo))
+      else descanso.pular()
+      if (recorde) mostrarAviso('★ Novo recorde neste exercício!')
     } finally {
       setGravando(false)
     }
@@ -275,6 +371,28 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
         </button>
       </header>
 
+      {pausada ? (
+        <div className="flex items-center gap-2 rounded-xl border border-amber-700 bg-amber-950/60 p-2 pl-3">
+          <p className="flex-1 text-sm text-amber-100">
+            <strong>Treino pausado.</strong> O tempo não está contando.
+          </p>
+          <button
+            type="button"
+            onClick={() => void continuarSessao(sessao)}
+            className="min-h-12 shrink-0 rounded-xl bg-orange-500 px-4 font-bold text-black active:bg-orange-400"
+          >
+            Continuar
+          </button>
+        </div>
+      ) : (
+        <div className="flex items-center gap-2">
+          <RelogioTreino sessao={sessao} logs={logs} />
+          <button type="button" onClick={() => void pausar()} className="min-h-12 shrink-0 rounded-xl border border-neutral-700 px-4 text-sm">
+            ❚❚ Pausar
+          </button>
+        </div>
+      )}
+
       {aviso && (
         <p role="status" className="rounded-xl bg-amber-400 p-3 text-center font-bold text-black">
           {aviso}
@@ -292,7 +410,7 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
           ‹
         </button>
         <button type="button" onClick={() => setLista(!lista)} className="min-h-12 flex-1 rounded-xl bg-neutral-900 text-sm">
-          Exercício {idx + 1} de {slots.length} · ver todos {lista ? '▴' : '▾'}
+          Exercício {idx + 1} de {slots.length} · escolher {lista ? '▴' : '▾'}
         </button>
         <button
           type="button"
@@ -307,8 +425,10 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
 
       {lista && (
         <ul className="flex flex-col gap-1">
+          <li className="px-1 text-xs text-neutral-400">Faça na ordem que quiser: toque no exercício para abrir.</li>
           {slots.map((s, i) => {
             const e = porSlug.get(sessao.trocas[s.id] ?? s.exercise_id)
+            const feitasS = feitasDe(s).length
             return (
               <li key={s.id}>
                 <button
@@ -319,8 +439,16 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
                   <span className="truncate">
                     {i + 1}. {e?.nome_pt ?? s.exercise_id}
                   </span>
-                  <span className={`shrink-0 text-sm ${completo(s) ? 'text-emerald-400' : 'text-neutral-400'}`}>
-                    {completo(s) ? 'feito ✓' : s.tipo === 'aerobico' ? `${s.minutos} min` : `${feitasDe(s).length} de ${planejadas(s)}`}
+                  <span
+                    className={`shrink-0 text-sm ${completo(s) ? 'text-emerald-400' : pulados.has(s.id) && feitasS === 0 ? 'text-amber-300' : 'text-neutral-400'}`}
+                  >
+                    {completo(s)
+                      ? 'feito ✓'
+                      : pulados.has(s.id) && feitasS === 0
+                        ? 'para depois'
+                        : s.tipo === 'aerobico'
+                          ? `${s.minutos} min`
+                          : `${feitasS} de ${planejadas(s)}`}
                   </span>
                 </button>
               </li>
@@ -464,6 +592,17 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
                         ✓ Feito
                       </BotaoGrande>
                       {faltaPeso && <p className="text-center text-xs text-neutral-400">Coloque o peso que vai usar.</p>}
+                      {podeRepetir && base && (
+                        <button
+                          type="button"
+                          onClick={() => void repetirIguais()}
+                          disabled={gravando}
+                          className="min-h-12 rounded-xl border border-emerald-800 px-3 text-sm text-emerald-200 disabled:opacity-40"
+                        >
+                          {restantes.length === 1 ? 'Fiz a última igual' : `Fiz as outras ${restantes.length} iguais`} ·{' '}
+                          <span className="font-semibold">{textoSerie(base)}</span>
+                        </button>
+                      )}
                     </>,
                   )}
                 </li>
@@ -526,9 +665,15 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
           (faltam === 0 ? (
             <BotaoGrande onClick={() => void terminar()}>Terminar treino</BotaoGrande>
           ) : (
-            <BotaoGrande onClick={() => irPara(slots.findIndex((s) => !completo(s)))}>Próximo exercício ›</BotaoGrande>
+            <BotaoGrande onClick={() => irPara(proximoPendente(idx))}>Próximo exercício ›</BotaoGrande>
           ))}
       </section>
+
+      {!completo(slot) && proximoPendente(idx) >= 0 && (
+        <button type="button" onClick={pular} className="min-h-12 rounded-xl border border-neutral-700 px-3 text-sm">
+          Pular por agora · fazer depois ›
+        </button>
+      )}
 
       {!aerobico && (
         <section className="flex flex-col gap-2">
@@ -563,10 +708,34 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
         </section>
       )}
 
+      {logs.length === 0 && (
+        <button
+          type="button"
+          onClick={() => void cancelar()}
+          className={`min-h-12 rounded-xl px-3 text-left text-sm ${confirmarCancelar ? 'bg-red-950 text-red-200' : 'text-neutral-400 underline underline-offset-2'}`}
+        >
+          {confirmarCancelar ? 'Cancelar mesmo? Toque de novo. O treino não conta como feito.' : 'Abriu sem querer? Cancelar este treino'}
+        </button>
+      )}
+
       <div className="sticky bottom-0 mt-auto pb-2">
         <BarraDescanso ate={descanso.ate} onSomar={() => descanso.somar(30)} onPular={descanso.pular} />
       </div>
     </main>
+  )
+}
+
+/** Tempo de treino, contando só o tempo ativo (sem pausas nem paradas longas). */
+function RelogioTreino({ sessao, logs }: { sessao: Session; logs: readonly SetLog[] }) {
+  const [agora, setAgora] = useState(() => new Date().toISOString())
+  useEffect(() => {
+    const t = setInterval(() => setAgora(new Date().toISOString()), 10_000)
+    return () => clearInterval(t)
+  }, [])
+  return (
+    <p className="flex-1 text-sm text-neutral-300">
+      Tempo de treino: <strong className="text-white tabular-nums">{textoDuracao(duracaoAtiva(sessao, logs, agora))}</strong>
+    </p>
   )
 }
 

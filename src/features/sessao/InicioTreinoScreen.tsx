@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { prontidaoBaixa, type Readiness } from '../../engine/progression'
+import { prontidaoBaixa, seriesNaSemana, type Readiness } from '../../engine/progression'
+import { useCatalogo } from '../exercicios/useCatalogo'
 import { Button } from '../../ui/Button'
 import { Tela } from '../../ui/Tela'
 import { iniciarSessao, planejamento } from './registros'
@@ -15,6 +16,8 @@ interface Props {
 /** Escolha do dia e "Como você está hoje?". */
 export function InicioTreinoScreen({ userId, onVoltar, onIr }: Props) {
   const plano = useLiveQuery(() => planejamento(userId), [userId])
+  const catalogo = useCatalogo()
+  const porSlug = useMemo(() => new Map((catalogo ?? []).map((e) => [e.slug, e])), [catalogo])
   const [dia, setDia] = useState<number | null>(null)
   const [respostas, setRespostas] = useState<Partial<Readiness>>({})
   const [iniciando, setIniciando] = useState(false)
@@ -76,21 +79,38 @@ export function InicioTreinoScreen({ userId, onVoltar, onIr }: Props) {
       <section className="flex flex-col gap-2">
         <h2 className="font-semibold">Qual treino?</h2>
         {dias.map((d) => (
-          <button
-            key={d}
-            type="button"
-            onClick={() => setDia(d)}
-            className={`flex min-h-12 items-center justify-between rounded-xl border px-4 text-left ${
-              d === escolhido ? 'border-orange-500 bg-orange-500/10' : 'border-neutral-800'
-            }`}
-          >
-            <span>
-              Treino {d}
-              {plano.nomesDias[d - 1] ? ` · ${plano.nomesDias[d - 1]}` : ''}
-            </span>
-            {d === plano.dia && <span className="text-sm text-orange-300">o próximo</span>}
-          </button>
+          <div key={d} className={`rounded-xl border ${d === escolhido ? 'border-orange-500 bg-orange-500/10' : 'border-neutral-800'}`}>
+            <button
+              type="button"
+              onClick={() => setDia(d)}
+              aria-expanded={d === escolhido}
+              className="flex min-h-12 w-full items-center justify-between px-4 text-left"
+            >
+              <span>
+                Treino {d}
+                {plano.nomesDias[d - 1] ? ` · ${plano.nomesDias[d - 1]}` : ''}
+              </span>
+              {d === plano.dia && <span className="text-sm text-orange-300">o próximo</span>}
+            </button>
+            {d === escolhido && (
+              <ol className="flex flex-col gap-1 px-4 pb-3 text-sm text-neutral-300">
+                {plano.atual.slots
+                  .filter((s) => s.dia === d)
+                  .map((s, i) => (
+                    <li key={s.id} className="flex justify-between gap-2">
+                      <span className="truncate">
+                        {i + 1}. {porSlug.get(s.exercise_id)?.nome_pt ?? s.exercise_id}
+                      </span>
+                      <span className="shrink-0 text-neutral-500">
+                        {s.tipo === 'aerobico' ? `${s.minutos} min` : `${seriesNaSemana(s.series_alvo, plano.semana, plano.atual.mesociclo.semanas, plano.volume_pct)} × ${s.rep_min}–${s.rep_max}`}
+                      </span>
+                    </li>
+                  ))}
+              </ol>
+            )}
+          </div>
         ))}
+        <p className="text-xs text-neutral-500">Só olhando? Pode voltar: o tempo começa a contar quando você toca em "Começar treino".</p>
       </section>
 
       <section className="flex flex-col gap-4">

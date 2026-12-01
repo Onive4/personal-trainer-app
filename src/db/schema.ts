@@ -11,6 +11,7 @@ import type {
 import type { PropostaMesociclo } from '../engine/builder'
 import type { DiagnosticoFase } from '../engine/revisao'
 import type { Esforco, Readiness, TipoCarga } from '../engine/progression'
+import type { Pausa } from '../engine/tempo'
 
 export type { Sexo }
 
@@ -159,7 +160,7 @@ export interface PropostaLocal {
 
 export type StatusSessao = 'em_andamento' | 'concluida' | 'abandonada'
 
-/** Um treino feito (ou em andamento). Editável: readiness, status, trocas, terminada_em. */
+/** Um treino feito (ou em andamento). Editável: readiness, status, trocas, esforcos, pausas, terminada_em. */
 export interface Session {
   id: string
   mesocycle_id: string
@@ -176,6 +177,8 @@ export interface Session {
   esforcos: Record<string, Esforco>
   /** 80 numa semana com séries reduzidas (gatilho D). Sessões antigas: ausente = 100. */
   volume_pct?: number
+  /** Pausas pedidas na tela do treino. Sessões antigas: ausente = nenhuma. */
+  pausas?: Pausa[]
   gym_id: string | null
   iniciada_em: string
   terminada_em: string | null

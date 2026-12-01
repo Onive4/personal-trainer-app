@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { resumoSessao, seriesValidas } from '../../engine/progression'
+import { duracaoAtiva } from '../../engine/tempo'
 import { db } from '../../db/schema'
 import { Button } from '../../ui/Button'
 import { Tela } from '../../ui/Tela'
@@ -29,7 +30,8 @@ export function ResumoSessaoScreen({ sessionId, onInicio }: Props) {
 
   const r = resumoSessao(logs)
   const recordes = seriesValidas(logs).filter((l) => l.recorde)
-  const duracao = sessao.terminada_em ? Date.parse(sessao.terminada_em) - Date.parse(sessao.iniciada_em) : 0
+  // Tempo ativo: sem pausas e sem as horas com o treino aberto e parado.
+  const duracao = sessao.terminada_em ? duracaoAtiva(sessao, logs, sessao.terminada_em) : 0
 
   const itens = [
     { rotulo: 'Duração', valor: textoDuracao(duracao) },

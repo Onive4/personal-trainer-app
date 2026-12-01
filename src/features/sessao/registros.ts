@@ -5,6 +5,7 @@
 import { e1rm, proximoTreino, seriesValidas, tipoRecorde, type Esforco, type ProximoTreino, type Readiness, type TipoCarga, type TipoRecorde } from '../../engine/progression'
 import { db, enfileirarSync, type Session, type SetLog, type Slot } from '../../db/schema'
 import { enviarFila } from '../../api/sincronizacao'
+import { estaPausada } from '../../engine/tempo'
 import { hojeSP } from '../../ui/datas'
 import { academiaAtiva } from '../academias/registros'
 import { programaAtual, type ProgramaAtual } from '../programa/registros'
@@ -62,6 +63,7 @@ export async function iniciarSessao(
     trocas: {},
     esforcos: {},
     volume_pct,
+    pausas: [],
     gym_id: gym?.id ?? null,
     iniciada_em: t,
     terminada_em: null,
@@ -80,7 +82,7 @@ export async function iniciarSessao(
   return sessao
 }
 
-async function alterarSessao(sessao: Session, campos: Partial<Pick<Session, 'status' | 'trocas' | 'esforcos' | 'terminada_em' | 'readiness'>>) {
+async function alterarSessao(sessao: Session, campos: Partial<Pick<Session, 'status' | 'trocas' | 'esforcos' | 'pausas' | 'terminada_em' | 'readiness'>>) {
   const updated_at = agora()
   await db.transaction('rw', [db.sessions, db.sync_outbox], async () => {
     await db.sessions.update(sessao.id, { ...campos, updated_at })
@@ -105,10 +107,26 @@ export function avaliarExercicio(sessao: Session, slotId: string, esforco: Esfor
   return alterarSessao(sessao, { esforcos })
 }
 
-export function terminarSessao(sessao: Session) {
-  return alterarSessao(sessao, { status: 'concluida', terminada_em: agora() })
+/** Fecha a pausa em aberto, se houver. */
+const semPausaAberta = (sessao: Session, t: string) => (sessao.pausas ?? []).map((p) => (p.ate === null ? { ...p, ate: t } : p))
+
+/** "Pausar": o relógio do treino para até a pessoa continuar ou registrar uma série. */
+export function pausarSessao(sessao: Session) {
+  if (estaPausada(sessao)) return Promise.resolve()
+  return alterarSessao(sessao, { pausas: [...(sessao.pausas ?? []), { de: agora(), ate: null }] })
 }
 
+export function continuarSessao(sessao: Session) {
+  if (!estaPausada(sessao)) return Promise.resolve()
+  return alterarSessao(sessao, { pausas: semPausaAberta(sessao, agora()) })
+}
+
+export function terminarSessao(sessao: Session) {
+  const t = agora()
+  return alterarSessao(sessao, { status: 'concluida', terminada_em: t, ...(estaPausada(sessao) ? { pausas: semPausaAberta(sessao, t) } : {}) })
+}
+
+/** Treino aberto sem querer: sai do caminho e não conta como feito. */
 export function abandonarSessao(sessao: Session) {
   return alterarSessao(sessao, { status: 'abandonada', terminada_em: agora() })
 }
