@@ -19,6 +19,7 @@ import { ResumoSessaoScreen } from '../sessao/ResumoSessaoScreen'
 import { SugestoesScreen } from '../progresso/SugestoesScreen'
 import { FimDaFaseScreen } from '../progresso/FimDaFaseScreen'
 import { fecharPresas } from '../sessao/feitas'
+import { MeusDadosScreen } from '../dados/MeusDadosScreen'
 import { CompartilharScreen } from '../evolucao/CompartilharScreen'
 import { EvolucaoScreen } from '../evolucao/EvolucaoScreen'
 import { EvolucaoExercicioScreen } from '../evolucao/EvolucaoExercicioScreen'
@@ -59,6 +60,9 @@ export function AreaLogada({ userId, email, nomeDaSessao, onSair }: Props) {
       .then((n) => (n > 0 ? enviarFila() : undefined))
       .catch(() => {})
   }, [userId, online])
+
+  // Pede ao navegador para não apagar os dados daqui quando faltar espaço. Ele pode recusar.
+  useEffect(() => void navigator.storage?.persist?.().catch(() => {}), [])
 
   // Ao voltar para o app (tela desbloqueada, troca de aplicativo), envia o que ficou pendente.
   // E, enquanto houver algo na fila, tenta de novo a cada 30 s.
@@ -112,6 +116,8 @@ export function AreaLogada({ userId, email, nomeDaSessao, onSair }: Props) {
   switch (caminho) {
     case '/evolucao':
       return <EvolucaoScreen userId={userId} onVoltar={voltar} onIr={ir} />
+    case '/dados':
+      return <MeusDadosScreen userId={userId} onVoltar={voltar} />
     case '/compartilhar':
       return <CompartilharScreen userId={userId} onVoltar={voltar} />
     case '/historico':

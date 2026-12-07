@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../db/schema'
 import { Button } from '../../ui/Button'
@@ -10,6 +10,7 @@ import { programaAtual } from '../programa/registros'
 import { planejamento, sessaoEmAndamento } from '../sessao/registros'
 import { sugestoesAtuais } from '../progresso/registros'
 import { useCatalogo } from '../exercicios/useCatalogo'
+import { dispensarLembrete, lembrarCopia } from '../dados/lembrete'
 import { voltarParaMim } from '../evolucao/usePessoa'
 
 interface Props {
@@ -24,6 +25,11 @@ interface Props {
 export function HomeScreen({ userId, email, nomeDaSessao, online, onIr, onSair }: Props) {
   const catalogo = useCatalogo()
   useEffect(voltarParaMim, [])
+  const [dispensado, setDispensado] = useState(false)
+  const lembrete = useLiveQuery(async () => {
+    const feitas = await db.sessions.where('[profile_id+status]').equals([userId, 'concluida']).toArray()
+    return lembrarCopia(userId, feitas.map((s) => s.data_realizada).sort()[0] ?? null)
+  }, [userId])
   const sugestoes = useLiveQuery(async () => {
     if (!catalogo) return []
     await Promise.all([db.interventions.count(), db.set_logs.count(), db.sessions.count()])
@@ -72,6 +78,9 @@ export function HomeScreen({ userId, email, nomeDaSessao, online, onIr, onSair }
             metas.
           </p>
           <Button onClick={() => onIr('/anamnese')}>{dados.rascunho ? 'Continuar questionário' : 'Responder questionário'}</Button>
+          <Button variante="texto" onClick={() => onIr('/dados')}>
+            Tenho uma cópia dos meus dados
+          </Button>
         </section>
       )}
 
@@ -243,6 +252,26 @@ export function HomeScreen({ userId, email, nomeDaSessao, online, onIr, onSair }
         </div>
       )}
 
+      {lembrete && !dispensado && !dados?.emAndamento && (
+        <section className="flex flex-col gap-2 rounded-2xl border border-neutral-800 p-4">
+          <p className="text-neutral-300">Faz mais de um mês que você não salva uma cópia dos seus dados neste aparelho.</p>
+          <div className="grid grid-cols-2 gap-2">
+            <Button variante="secundario" onClick={() => onIr('/dados')}>
+              Salvar cópia
+            </Button>
+            <Button
+              variante="texto"
+              onClick={() => {
+                dispensarLembrete(userId)
+                setDispensado(true)
+              }}
+            >
+              Agora não
+            </Button>
+          </div>
+        </section>
+      )}
+
       {!!dados?.pendentes && (
         <p className="text-sm text-neutral-500">
           {dados.pendentes} {dados.pendentes === 1 ? 'registro aguardando' : 'registros aguardando'} envio
@@ -250,7 +279,10 @@ export function HomeScreen({ userId, email, nomeDaSessao, online, onIr, onSair }
         </p>
       )}
 
-      <div className="mt-auto">
+      <div className="mt-auto flex flex-col gap-3">
+        <Button variante="secundario" onClick={() => onIr('/dados')}>
+          Meus dados
+        </Button>
         <Button variante="secundario" onClick={() => void onSair()}>
           Sair
         </Button>

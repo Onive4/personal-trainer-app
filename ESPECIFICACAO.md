@@ -73,6 +73,8 @@ O projeto Supabase não concede acesso automático da API às tabelas novas do s
 | Projeto Supabase free pausa após 7 dias sem atividade no banco | GitHub Actions com cron duas vezes por semana chamando a função `keep_alive()` (gratuito) |
 | Login com Google dentro do PWA instalado no iOS pode voltar para o Safari em vez do app | E-mail e senha disponíveis como alternativa; validar no iPhone no fechamento do M0 |
 | iOS descarta IndexedDB após ~7 dias de inatividade se não instalado na tela de início | Tela de onboarding obrigando a instalação + sync na nuvem como backup real |
+| Plano gratuito do Supabase não faz backup automático | "Meus dados": cada pessoa salva um arquivo com os próprios registros e consegue restaurá-lo pelo app (M8) |
+| Navegador pode apagar o IndexedDB quando falta espaço | O app pede armazenamento persistente (`navigator.storage.persist`); o navegador pode recusar, e a conta na nuvem continua valendo |
 | Limite de 500 MB do banco | Dados são texto e números; o uso de dois usuários por anos não chega perto. Imagens de exercício vêm por URL do GitHub, não do nosso storage |
 | PWA no iOS não tem prompt automático de instalação | Tela de instruções ilustrada no primeiro acesso (Compartilhar → Adicionar à Tela de Início) |
 
@@ -474,6 +476,19 @@ Decisões do M7 (migração `0015`; `src/api/compartilhado.ts`, `src/features/ev
 - **Vale para todas as contas de `allowed_emails`.** Hoje são duas. Antes de autorizar um terceiro e-mail, é preciso escolher com quem compartilhar.
 - **No aparelho:** a cópia fica na tabela `compartilhados` do Dexie, separada dos dados de quem olha, e é trocada inteira a cada busca (ao abrir o app, ao voltar para ele e ao abrir evolução ou histórico, no máximo uma por minuto). Sem sinal, mostra a última, com a data. Desligou? O servidor para de enviar quando a escolha chega, e a cópia some na busca seguinte.
 - **Escolha ainda não enviada** aparece como pendente na tela, e o perfil baixado do servidor não a desfaz.
+
+**M8 — Cópia de segurança**
+Tela "Meus dados": salvar um arquivo com os próprios registros e restaurá-lo pelo app. Lembrete mensal na tela inicial.
+*Pronto quando:* uma cópia salva e restaurada numa conta vazia traz de volta os mesmos treinos, medidas e plano.
+
+Decisões do M8 (sem migração e sem biblioteca; `src/db/copia.ts`, `src/features/dados/`):
+- **O arquivo** é JSON com extensão `.txt`, porque o menu de compartilhar do Android não aceita `.json`. Sai do Dexie: funciona sem sinal e inclui o que está na fila. Com sinal, a tela sincroniza antes (até 8 s). No celular abre o menu de compartilhar; no computador, baixa.
+- **Entra:** sexo, nascimento e altura do perfil e as 10 tabelas da pessoa. **Não entra:** a evolução compartilhada pela outra pessoa, rascunhos, propostas não aprovadas e as chaves de compartilhar (numa conta nova, começam desligadas). Sem senha: a tela avisa.
+- **Formato:** `formato: 1`. As colunas de cada tabela estão listadas em `COLUNAS`. **Migração que cria coluna precisa incluí-la ali**, com valor padrão (`=`) para os arquivos antigos. O número do formato só muda se um app antigo não conseguir mais ler o arquivo.
+- **Conferência:** o arquivo é lido inteiro antes de gravar; tabela faltando, tipo errado ou registro de outro dono recusa tudo. Ao salvar, registro com problema fica fora e é avisado.
+- **Restaurar só acrescenta.** Linha que já existe nunca é trocada. Com sinal, compara também com o servidor: o que sumiu só de lá é reenviado na versão do aparelho. A gravação local é uma transação só; o envio usa a fila normal, pai antes do filho, e reenviar não duplica.
+- **Cópia de outra conta** só entra em conta vazia, confirmada pelo servidor (celular que ainda não baixou os dados também parece vazio). Todos os ids são trocados por novos, inclusive dentro dos campos livres, para não bater com os da conta antiga. Por isso o cartão do questionário inicial oferece "Tenho uma cópia dos meus dados" antes da primeira resposta.
+- **Lembrete:** 30 dias depois do primeiro treino, da última cópia ou da última dispensa. As datas ficam só no aparelho.
 
 ---
 
