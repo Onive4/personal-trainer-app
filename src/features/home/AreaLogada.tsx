@@ -1,4 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react'
+import { baixarCompartilhado } from '../../api/compartilhado'
 import { sincronizarPerfil } from '../../api/profiles'
 import { enviarFila, sincronizarTudo } from '../../api/sincronizacao'
 import { db } from '../../db/schema'
@@ -18,6 +19,7 @@ import { ResumoSessaoScreen } from '../sessao/ResumoSessaoScreen'
 import { SugestoesScreen } from '../progresso/SugestoesScreen'
 import { FimDaFaseScreen } from '../progresso/FimDaFaseScreen'
 import { fecharPresas } from '../sessao/feitas'
+import { CompartilharScreen } from '../evolucao/CompartilharScreen'
 import { EvolucaoScreen } from '../evolucao/EvolucaoScreen'
 import { EvolucaoExercicioScreen } from '../evolucao/EvolucaoExercicioScreen'
 import { HistoricoScreen, TreinoPassadoScreen } from '../evolucao/HistoricoScreen'
@@ -49,7 +51,8 @@ export function AreaLogada({ userId, email, nomeDaSessao, onSair }: Props) {
 
   useEffect(() => {
     if (!online) return
-    void sincronizarPerfil(userId)
+    void sincronizarPerfil(userId).catch(() => {})
+    void baixarCompartilhado(userId)
     void sincronizarTudo(userId)
       // Treino aberto numa fase que terminou (neste ou no outro aparelho).
       .then(() => fecharPresas(userId))
@@ -61,7 +64,9 @@ export function AreaLogada({ userId, email, nomeDaSessao, onSair }: Props) {
   // E, enquanto houver algo na fila, tenta de novo a cada 30 s.
   useEffect(() => {
     const aoVoltar = () => {
-      if (document.visibilityState === 'visible' && navigator.onLine) void sincronizarTudo(userId)
+      if (document.visibilityState !== 'visible' || !navigator.onLine) return
+      void sincronizarTudo(userId)
+      void baixarCompartilhado(userId)
     }
     document.addEventListener('visibilitychange', aoVoltar)
     const timer = setInterval(() => {
@@ -107,6 +112,8 @@ export function AreaLogada({ userId, email, nomeDaSessao, onSair }: Props) {
   switch (caminho) {
     case '/evolucao':
       return <EvolucaoScreen userId={userId} onVoltar={voltar} onIr={ir} />
+    case '/compartilhar':
+      return <CompartilharScreen userId={userId} onVoltar={voltar} />
     case '/historico':
       return <HistoricoScreen userId={userId} onVoltar={voltar} onIr={ir} />
     case '/progresso/sugestoes':

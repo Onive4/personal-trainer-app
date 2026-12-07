@@ -1,4 +1,4 @@
-import Dexie, { type EntityTable } from 'dexie'
+import Dexie, { type EntityTable, type Table } from 'dexie'
 import type {
   ClearanceStatus,
   Constraint,
@@ -21,7 +21,10 @@ export interface Profile {
   sexo: Sexo | null
   data_nascimento: string | null // ISO 8601 (AAAA-MM-DD)
   altura_cm: number | null
+  /** Mostra os treinos à outra pessoa. */
   compartilhar_progresso: boolean
+  /** Mostra peso e medidas. Perfil baixado antes do M7: ausente = não. */
+  compartilhar_medidas?: boolean
   created_at: string
 }
 
@@ -231,6 +234,25 @@ export interface Intervention {
   created_at: string
 }
 
+/** O que a função progresso_compartilhado() devolve de cada pessoa. null = não liberado. */
+export interface PessoaRecebida {
+  id: string
+  nome: string
+  treinos: {
+    sessoes: Pick<Session, 'id' | 'mesocycle_id' | 'dia' | 'semana' | 'data_realizada' | 'iniciada_em' | 'terminada_em' | 'pausas'>[]
+    series: Omit<SetLog, 'profile_id' | 'slot_id' | 'rir' | 'e1rm' | 'observacao'>[]
+    fases: { id: string; semanas: number; aprovado_em: string | null; dias: string[]; dias_semana: number }[]
+    plano: Pick<Slot, 'exercise_id' | 'series_alvo'>[]
+  } | null
+  medidas: Omit<Measurement, 'profile_id' | 'bf_estimado'>[] | null
+}
+
+/** Cópia do que a outra pessoa liberou. para = quem está olhando, neste aparelho. */
+export interface Compartilhado extends PessoaRecebida {
+  para: string
+  atualizado_em: string
+}
+
 /** Fila de escrita para o Supabase. Enviada por src/db/sync.ts. */
 export interface SyncOutboxItem {
   id?: number
@@ -257,6 +279,7 @@ export class TreinoDB extends Dexie {
   sessions!: EntityTable<Session, 'id'>
   set_logs!: EntityTable<SetLog, 'id'>
   interventions!: EntityTable<Intervention, 'id'>
+  compartilhados!: Table<Compartilhado, [string, string]>
 
   constructor(nome = 'treino') {
     super(nome)
@@ -285,6 +308,9 @@ export class TreinoDB extends Dexie {
     })
     this.version(6).stores({
       interventions: 'id, profile_id, mesocycle_id',
+    })
+    this.version(7).stores({
+      compartilhados: '[para+id], para',
     })
   }
 }

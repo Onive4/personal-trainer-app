@@ -12,6 +12,7 @@ import {
   type Frequencia,
   type SeriesPorMusculo,
 } from '../../engine/evolucao'
+import type { Compartilhado } from '../../db/schema'
 import { Button } from '../../ui/Button'
 import { EscolhaUma } from '../../ui/Escolha'
 import { AvisoEstimativa, Tela } from '../../ui/Tela'
@@ -21,8 +22,10 @@ import { CIRCUNFERENCIAS } from '../medidas/rotulos'
 import { rotuloGrupo } from '../programa/rotulos'
 import { textoSerie } from '../sessao/rotulos'
 import { Grafico } from './Grafico'
+import { DeQuem } from './DeQuem'
 import { dadosEvolucao } from './registros'
 import { diaMes, PERIODOS, SITUACAO, usePeriodo } from './rotulos'
+import { usePessoa } from './usePessoa'
 
 interface Props {
   userId: string
@@ -34,9 +37,20 @@ const CAMPOS = [...CIRCUNFERENCIAS.map((c) => c.campo), 'bf_estimado' as const]
 
 /** "O que progrediu nos últimos 3 meses?", numa tela só. */
 export function EvolucaoScreen({ userId, onVoltar, onIr }: Props) {
+  const p = usePessoa(userId, { lista: true })
+  if (!p) return null
+  return (
+    <Tela titulo="Evolução" onVoltar={onVoltar}>
+      <DeQuem pessoas={p.pessoas} pessoa={p.pessoa} onEscolher={p.escolher} />
+      <Conteudo key={p.pessoa?.id ?? ''} userId={userId} pessoa={p.pessoa} onIr={onIr} />
+    </Tela>
+  )
+}
+
+function Conteudo({ userId, pessoa, onIr }: { userId: string; pessoa: Compartilhado | null; onIr: (caminho: string) => void }) {
   const catalogo = useCatalogo()
   const porSlug = useMemo(() => new Map((catalogo ?? []).map((e) => [e.slug, e])), [catalogo])
-  const dados = useLiveQuery(async () => (porSlug.size ? dadosEvolucao(userId, porSlug) : undefined), [userId, porSlug])
+  const dados = useLiveQuery(async () => (porSlug.size ? dadosEvolucao(userId, porSlug, pessoa) : undefined), [userId, porSlug, pessoa])
   const [periodo, setPeriodo] = usePeriodo()
 
   const e = useMemo(() => {
@@ -58,12 +72,14 @@ export function EvolucaoScreen({ userId, onVoltar, onIr }: Props) {
   if (!e) return null
   const nome = (slug: string) => porSlug.get(slug)?.nome_pt ?? slug
   const { resumo, peso } = e
+  const verTreinos = !pessoa || !!pessoa.treinos
+  const verMedidas = !pessoa || !!pessoa.medidas
 
   return (
-    <Tela titulo="Evolução" onVoltar={onVoltar}>
+    <>
       <EscolhaUma opcoes={PERIODOS} valor={periodo} onChange={setPeriodo} colunas={3} />
 
-      <section className="flex flex-col gap-3 rounded-2xl bg-neutral-900 p-4">
+      {verTreinos && <section className="flex flex-col gap-3 rounded-2xl bg-neutral-900 p-4">
         <div className="grid grid-cols-3 gap-2">
           <Numero rotulo={resumo.treinos === 1 ? 'treino' : 'treinos'} valor={String(resumo.treinos)} />
           <Numero rotulo={resumo.recordes === 1 ? 'recorde' : 'recordes'} valor={String(resumo.recordes)} />
@@ -73,7 +89,7 @@ export function EvolucaoScreen({ userId, onVoltar, onIr }: Props) {
           <p className="text-sm text-neutral-300">
             {resumo.treinos === 0
               ? 'Nenhum treino neste período.'
-              : 'Faltam treinos para comparar. A evolução aparece quando você repetir um exercício em outro dia.'}
+              : 'Faltam treinos para comparar. A evolução aparece quando um exercício for repetido em outro dia.'}
           </p>
         ) : (
           <div className="flex flex-col gap-1 text-sm">
@@ -85,15 +101,15 @@ export function EvolucaoScreen({ userId, onVoltar, onIr }: Props) {
             )}
           </div>
         )}
-      </section>
+      </section>}
 
       {e.forca.length > 0 && <Forca lista={e.forca} nome={nome} onAbrir={(s) => onIr(`/evolucao/${encodeURIComponent(s)}`)} />}
       {e.musculos && <Musculos m={e.musculos} />}
       {e.freq.semanas.length > 0 && <FrequenciaSemanal f={e.freq} />}
 
-      <Secao titulo="Peso">
+      {verMedidas && <Secao titulo="Peso">
         {peso.length < 2 ? (
-          <p className="text-sm text-neutral-400">Registre o peso em outro dia para ver a linha.</p>
+          <p className="text-sm text-neutral-400">{pessoa ? 'Ainda não há duas pesagens neste período.' : 'Registre o peso em outro dia para ver a linha.'}</p>
         ) : (
           <>
             <p className="-mt-2 text-sm text-neutral-300">
@@ -120,12 +136,14 @@ export function EvolucaoScreen({ userId, onVoltar, onIr }: Props) {
             )}
           </>
         )}
-      </Secao>
+      </Secao>}
 
-      <Secao titulo="Medidas">
+      {verMedidas && <Secao titulo="Medidas">
         {e.medidas.length === 0 ? (
           <p className="text-sm text-neutral-400">
-            Meça cintura, braço ou coxa uma vez por mês. Com duas medidas no período, a diferença aparece aqui.
+            {pessoa
+              ? 'Ainda não há duas medidas para comparar neste período.'
+              : 'Meça cintura, braço ou coxa uma vez por mês. Com duas medidas no período, a diferença aparece aqui.'}
           </p>
         ) : (
           <ul className="flex flex-col gap-2 text-sm">
@@ -147,20 +165,29 @@ export function EvolucaoScreen({ userId, onVoltar, onIr }: Props) {
             })}
           </ul>
         )}
-        <Button variante="secundario" onClick={() => onIr('/medidas')}>
-          Registrar peso e medidas
-        </Button>
-      </Secao>
+        {!pessoa && (
+          <Button variante="secundario" onClick={() => onIr('/medidas')}>
+            Registrar peso e medidas
+          </Button>
+        )}
+      </Secao>}
 
-      <Button variante="secundario" onClick={() => onIr('/historico')}>
-        Ver treinos anteriores
-      </Button>
+      {verTreinos && (
+        <Button variante="secundario" onClick={() => onIr('/historico')}>
+          Ver treinos anteriores
+        </Button>
+      )}
+      {!pessoa && (
+        <Button variante="secundario" onClick={() => onIr('/compartilhar')}>
+          Compartilhar minha evolução
+        </Button>
+      )}
 
       <AvisoEstimativa>
         "Subiu", "parou" e "caiu" vêm de uma estimativa feita com o peso e as repetições. Peso e medidas variam de um dia para
         o outro. Use para acompanhar a tendência, não como diagnóstico.
       </AvisoEstimativa>
-    </Tela>
+    </>
   )
 }
 
@@ -199,7 +226,7 @@ function Forca({ lista, nome, onAbrir }: { lista: ForcaExercicio[]; nome: (s: st
   const [todos, setTodos] = useState(false)
   return (
     <Secao titulo="Força por exercício">
-      <p className="-mt-2 text-sm text-neutral-400">Sua melhor série no começo e no fim do período. Toque para ver o gráfico.</p>
+      <p className="-mt-2 text-sm text-neutral-400">A melhor série no começo e no fim do período. Toque para ver o gráfico.</p>
       <ul className="-mx-2 flex flex-col">
         {(todos ? lista : lista.slice(0, EXERCICIOS_VISIVEIS)).map((f) => (
           <li key={f.exercise_id}>
@@ -241,7 +268,7 @@ function Musculos({ m }: { m: SeriesPorMusculo }) {
     <Secao titulo="Séries por músculo">
       <p className="-mt-2 text-sm text-neutral-400">
         {m.base === 'media' ? 'Média por semana' : `Semana de ${diaMes(m.semana!)}`}
-        {temPlano && ', comparada com o que o seu treino atual pede'}.
+        {temPlano && ', comparada com o que o treino atual pede'}.
       </p>
       <ul className="flex flex-col gap-3">
         {m.grupos.map((g) => (
@@ -282,7 +309,7 @@ function FrequenciaSemanal({ f }: { f: Frequencia }) {
           'A porcentagem aparece depois da primeira semana inteira de treino.'
         ) : (
           <>
-            Você fez <strong className="text-white">{f.pct}%</strong> dos treinos previstos.
+            <strong className="text-white">{f.pct}%</strong> dos treinos previstos foram feitos.
           </>
         )}
       </p>
@@ -311,7 +338,7 @@ function FrequenciaSemanal({ f }: { f: Frequencia }) {
       <p className="text-sm text-neutral-300">
         Semana de {diaMes(s.inicio)}: {s.feitos}
         {s.previstos ? ` de ${s.previstos}` : ''} {(s.previstos ?? s.feitos) === 1 ? 'treino' : 'treinos'}
-        {s.inicio === atual ? ' até agora' : s.parcial ? ' (a semana em que você começou)' : ''}.
+        {s.inicio === atual ? ' até agora' : s.parcial ? ' (a semana do começo)' : ''}.
       </p>
       {f.semanas.length > SEMANAS_VISIVEIS && <p className="text-xs text-neutral-400">O desenho mostra as últimas {SEMANAS_VISIVEIS} semanas.</p>}
     </Secao>

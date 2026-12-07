@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../db/schema'
 import { Button } from '../../ui/Button'
@@ -9,6 +10,7 @@ import { programaAtual } from '../programa/registros'
 import { planejamento, sessaoEmAndamento } from '../sessao/registros'
 import { sugestoesAtuais } from '../progresso/registros'
 import { useCatalogo } from '../exercicios/useCatalogo'
+import { voltarParaMim } from '../evolucao/usePessoa'
 
 interface Props {
   userId: string
@@ -21,6 +23,7 @@ interface Props {
 
 export function HomeScreen({ userId, email, nomeDaSessao, online, onIr, onSair }: Props) {
   const catalogo = useCatalogo()
+  useEffect(voltarParaMim, [])
   const sugestoes = useLiveQuery(async () => {
     if (!catalogo) return []
     await Promise.all([db.interventions.count(), db.set_logs.count(), db.sessions.count()])

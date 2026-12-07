@@ -7,7 +7,10 @@ import { formatarData, hojeSP } from '../../ui/datas'
 import { useCatalogo } from '../exercicios/useCatalogo'
 import { textoSerie } from '../sessao/rotulos'
 import { Grafico } from './Grafico'
+import type { Compartilhado } from '../../db/schema'
+import { NaoCompartilhaMais } from './DeQuem'
 import { treinosPassados } from './registros'
+import { primeiroNome, usePessoa } from './usePessoa'
 import { PERIODOS, SITUACAO, usePeriodo } from './rotulos'
 
 interface Props {
@@ -18,9 +21,16 @@ interface Props {
 }
 
 /** A linha de um exercício e, embaixo, a melhor série de cada treino. */
-export function EvolucaoExercicioScreen({ userId, slug, onVoltar, onComoFazer }: Props) {
+export function EvolucaoExercicioScreen(props: Props) {
+  const p = usePessoa(props.userId, { soTreinos: true })
+  if (!p) return null
+  if (p.sumiu) return <NaoCompartilhaMais onVoltar={props.onVoltar} />
+  return <Exercicio {...props} pessoa={p.pessoa} />
+}
+
+function Exercicio({ userId, slug, onVoltar, onComoFazer, pessoa }: Props & { pessoa: Compartilhado | null }) {
   const catalogo = useCatalogo()
-  const treinos = useLiveQuery(() => treinosPassados(userId), [userId])
+  const treinos = useLiveQuery(() => treinosPassados(userId, pessoa), [userId, pessoa])
   const [periodo, setPeriodo] = usePeriodo()
   if (!catalogo || !treinos) return null
 
@@ -29,6 +39,7 @@ export function EvolucaoExercicioScreen({ userId, slug, onVoltar, onComoFazer }:
 
   return (
     <Tela titulo={catalogo.find((e) => e.slug === slug)?.nome_pt ?? 'Exercício'} onVoltar={onVoltar}>
+      {pessoa && <p className="-mt-3 text-neutral-400">Treinos de {primeiroNome(pessoa)}</p>}
       <EscolhaUma opcoes={PERIODOS} valor={periodo} onChange={setPeriodo} colunas={3} />
 
       <section className="flex flex-col gap-3 rounded-2xl bg-neutral-900 p-4">
@@ -50,8 +61,8 @@ export function EvolucaoExercicioScreen({ userId, slug, onVoltar, onComoFazer }:
             />
             <p className="text-xs text-neutral-400">
               {comPeso
-                ? 'A linha junta peso e repetições: sobe quando você usa mais peso ou faz mais repetições com o mesmo peso.'
-                : 'A linha sobe quando você faz mais repetições.'}{' '}
+                ? 'A linha junta peso e repetições: sobe com mais peso ou com mais repetições no mesmo peso.'
+                : 'A linha sobe com mais repetições.'}{' '}
               As semanas leves ficam de fora.
             </p>
           </>
@@ -78,7 +89,7 @@ export function EvolucaoExercicioScreen({ userId, slug, onVoltar, onComoFazer }:
       <Button variante="secundario" onClick={onComoFazer}>
         Como fazer este exercício
       </Button>
-      <AvisoEstimativa>É uma estimativa para comparar você com você mesmo, não um teste de carga máxima.</AvisoEstimativa>
+      <AvisoEstimativa>É uma estimativa para comparar treinos da mesma pessoa, não um teste de carga máxima.</AvisoEstimativa>
     </Tela>
   )
 }

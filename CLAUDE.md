@@ -71,6 +71,6 @@ A tela de sessão é usada de pé, com uma mão, celular suado, muitas vezes sem
 
 ## Como trabalhar neste repositório
 
-Siga os milestones M0 a M6 da especificação, em ordem. Cada um termina funcionando e implantado — não acumule integração para o fim. Antes de fechar um milestone, rode os testes e confira o critério de "pronto quando" da especificação.
+Siga os milestones M0 a M7 da especificação, em ordem. Cada um termina funcionando e implantado — não acumule integração para o fim. Antes de fechar um milestone, rode os testes e confira o critério de "pronto quando" da especificação.
 
 Quando uma decisão de arquitetura mudar, atualize `ESPECIFICACAO.md` no mesmo commit. A especificação é a fonte de verdade; este arquivo só resume as regras.

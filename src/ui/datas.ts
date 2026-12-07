@@ -14,6 +14,12 @@ export function formatarData(data: string): string {
   return new Intl.DateTimeFormat('pt-BR', { timeZone: FUSO }).format(new Date(data))
 }
 
+/** ISO completo → "07/12 às 16:40". */
+export function diaHora(iso: string): string {
+  const f = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('pt-BR', { timeZone: FUSO, ...o }).format(new Date(iso))
+  return `${f({ day: '2-digit', month: '2-digit' })} às ${f({ hour: '2-digit', minute: '2-digit' })}`
+}
+
 /** Número em pt-BR com até `casas` decimais. */
 export function num(n: number, casas = 1): string {
   return n.toLocaleString('pt-BR', { maximumFractionDigits: casas })

@@ -84,7 +84,7 @@ O projeto Supabase não concede acesso automático da API às tabelas novas do s
 allowed_emails      email, created_at   (sem acesso pela API; trigger em auth.users
                     recusa cadastro de e-mail fora da lista)
 profiles            id (= auth.users.id), nome, sexo, data_nascimento, altura_cm,
-                    compartilhar_progresso, created_at   (criado por trigger no cadastro)
+                    compartilhar_progresso, compartilhar_medidas, created_at   (criado por trigger no cadastro)
 anamneses           id, profile_id, versao, respostas (jsonb), clearance_status
                     (liberado | orientar_avaliacao | liberado_por_registro),
                     constraints (text[]), nivel, objetivo, liberacao (jsonb: data,
@@ -126,7 +126,7 @@ sync_outbox         id, tabela, operacao, payload (jsonb), tentativas, status
 
 **Sincronização (versão do M1, com lotes):** `src/db/sync.ts` envia a fila em ordem ao abrir o app, quando o sinal volta, quando o app volta para a tela e a cada 30 s enquanto houver pendência. Inserts seguidos da mesma tabela vão num envio só (até 200 linhas): aprovar um treino são ~4 requisições em vez de ~40, o que evita treino pela metade no servidor quando o app é fechado logo depois. Lote recusado é reenviado item a item para isolar o problema. Sem rede, para e espera; recusa do servidor conta tentativa e desiste após 5. Depois do envio, `baixarDados` espelha no Dexie o que está no servidor. **Conflitos (M4):** séries são append-only, então não há conflito nelas. Linhas editáveis (academias, programas, mesociclos, sessões) levam `updated_at`: o update da fila só sobrescreve linha mais velha no servidor (`… where updated_at < novo`), e `baixarDados` só aceita a versão do servidor se não for mais velha que a local — vale a edição mais nova, venha de onde vier. Tabelas que crescem (`slots`, `sessions`, `set_logs`) são baixadas em páginas de 1000.
 
-**RLS obrigatório:** toda tabela com `profile_id` filtra por `auth.uid()`. Os dois perfis são separados; cada um vê o próprio treino. Uma flag `compartilhar_progresso` libera leitura mútua dos dashboards (não da anamnese — histórico de saúde fica privado por padrão).
+**RLS obrigatório:** toda tabela com `profile_id` filtra por `auth.uid()`. Os dois perfis são separados; cada um vê o próprio treino. Isso vale também para quem compartilha a evolução: as tabelas continuam fechadas, e a outra pessoa recebe só os campos que a função `progresso_compartilhado()` escolhe (M7). A anamnese nunca sai.
 
 **`set_logs` é append-only.** Correção gera um novo registro com `substitui_id`, nunca UPDATE. Isso elimina conflito de sincronização: dois celulares nunca escrevem a mesma linha.
 
@@ -461,7 +461,19 @@ Decisões do M6 (sem migração; motor em `src/engine/evolucao.ts`, telas em `sr
 - **Histórico:** treinos anteriores por data e o detalhe de cada um. A duração some quando as séries foram anotadas de uma vez (menos de 1 min por série em média).
 - **Recharts** (MIT, gratuito, sem serviço) só nas linhas de força e peso, num arquivo separado que o service worker guarda: abre sem sinal. As barras e a frequência são HTML.
 - **Treino preso:** aprovar uma fase nova fecha o treino que ficou aberto na anterior (com séries, concluído com a hora da última; sem séries, cancelado). A verificação roda também ao abrir o app com sinal, e o treino preso nunca aparece no lugar do novo. Terminar sem nenhuma série cancela; sessões vazias antigas são ignoradas na sequência, na fase e nas contas.
-- **Fora do M6:** um ver a evolução do outro (`compartilhar_progresso`), que depende de novas regras de leitura no banco.
+- **Fora do M6:** um ver a evolução do outro, feito no M7.
+
+**M7 — Evolução compartilhada**
+Cada pessoa escolhe se a outra pode ver seus treinos e, à parte, seu peso e medidas. Só leitura, nas mesmas telas de evolução e histórico.
+*Pronto quando:* cada um vê o que o outro liberou, e nada além disso.
+
+Decisões do M7 (migração `0015`; `src/api/compartilhado.ts`, `src/features/evolucao/compartilhado.ts`):
+- **Duas chaves, desligadas por padrão:** `compartilhar_progresso` (treinos) e `compartilhar_medidas` (peso e medidas). Cada um muda só as próprias, em Evolução → "Compartilhar minha evolução". Uma não depende da outra nem de reciprocidade.
+- **Uma porta só:** a função `progresso_compartilhado()` é `security definer`, não recebe parâmetro e devolve, campo por campo, as outras contas que liberaram algo. Nenhuma policy das tabelas foi aberta. O verificador do Supabase avisa que usuários logados podem executá-la: é intencional. A policy antiga de `profiles` abria a linha inteira (nascimento, altura) e foi trocada por "só o dono".
+- **Nunca sai do servidor:** anamnese, restrições, liberação, "Como você está hoje?", "Como foi esse exercício?", observações, motivos dos exercícios, diagnóstico da fase (só os nomes dos dias), sugestões do motor, nutrição, sexo, nascimento e altura. A gordura estimada também não: com cintura e pescoço, dá para calcular a altura a partir dela.
+- **Vale para todas as contas de `allowed_emails`.** Hoje são duas. Antes de autorizar um terceiro e-mail, é preciso escolher com quem compartilhar.
+- **No aparelho:** a cópia fica na tabela `compartilhados` do Dexie, separada dos dados de quem olha, e é trocada inteira a cada busca (ao abrir o app, ao voltar para ele e ao abrir evolução ou histórico, no máximo uma por minuto). Sem sinal, mostra a última, com a data. Desligou? O servidor para de enviar quando a escolha chega, e a cópia some na busca seguinte.
+- **Escolha ainda não enviada** aparece como pendente na tela, e o perfil baixado do servidor não a desfaz.
 
 ---
 

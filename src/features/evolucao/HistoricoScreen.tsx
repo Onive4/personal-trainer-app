@@ -2,13 +2,15 @@ import { useMemo } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { resumoSessao, type Esforco } from '../../engine/progression'
 import { duracaoAtiva, duracaoConfiavel } from '../../engine/tempo'
-import type { SetLog } from '../../db/schema'
+import type { Compartilhado, SetLog } from '../../db/schema'
 import { Button } from '../../ui/Button'
 import { Tela } from '../../ui/Tela'
 import { formatarData } from '../../ui/datas'
 import { useCatalogo } from '../exercicios/useCatalogo'
 import { textoDuracao, textoSerie } from '../sessao/rotulos'
+import { DeQuem, NaoCompartilhaMais } from './DeQuem'
 import { treinosPassados, type TreinoPassado } from './registros'
+import { primeiroNome, usePessoa } from './usePessoa'
 
 const titulo = (t: TreinoPassado) => `Treino ${t.sessao.dia}${t.nome ? ` · ${t.nome}` : ''}`
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`
@@ -21,11 +23,23 @@ const ESFORCO: Record<Esforco, string> = { leve: 'foi leve', na_medida: 'na medi
 
 /** Treinos anteriores, do mais novo ao mais velho. */
 export function HistoricoScreen({ userId, onVoltar, onIr }: { userId: string; onVoltar: () => void; onIr: (caminho: string) => void }) {
-  const treinos = useLiveQuery(() => treinosPassados(userId), [userId])
-  if (!treinos) return null
+  const p = usePessoa(userId, { lista: true, soTreinos: true })
+  if (!p) return null
   return (
     <Tela titulo="Treinos anteriores" onVoltar={onVoltar}>
-      {treinos.length === 0 && (
+      <DeQuem pessoas={p.pessoas} pessoa={p.pessoa} onEscolher={p.escolher} />
+      <Lista key={p.pessoa?.id ?? ''} userId={userId} pessoa={p.pessoa} onIr={onIr} />
+    </Tela>
+  )
+}
+
+function Lista({ userId, pessoa, onIr }: { userId: string; pessoa: Compartilhado | null; onIr: (caminho: string) => void }) {
+  const treinos = useLiveQuery(() => treinosPassados(userId, pessoa), [userId, pessoa])
+  if (!treinos) return null
+  return (
+    <>
+      {treinos.length === 0 && pessoa && <p className="text-neutral-300">Nenhum treino feito ainda.</p>}
+      {treinos.length === 0 && !pessoa && (
         <>
           <p className="text-neutral-300">Nenhum treino feito ainda. Quando você terminar o primeiro, ele aparece aqui.</p>
           <Button onClick={() => onIr('/treino')}>Ir para o treino</Button>
@@ -54,7 +68,7 @@ export function HistoricoScreen({ userId, onVoltar, onIr }: { userId: string; on
           )
         })}
       </ul>
-    </Tela>
+    </>
   )
 }
 
@@ -66,10 +80,17 @@ interface DetalheProps {
 }
 
 /** Um treino anterior: o que foi feito em cada exercício. */
-export function TreinoPassadoScreen({ userId, sessionId, onVoltar, onExercicio }: DetalheProps) {
+export function TreinoPassadoScreen(props: DetalheProps) {
+  const p = usePessoa(props.userId, { soTreinos: true })
+  if (!p) return null
+  if (p.sumiu) return <NaoCompartilhaMais onVoltar={props.onVoltar} />
+  return <Detalhe {...props} pessoa={p.pessoa} />
+}
+
+function Detalhe({ userId, sessionId, onVoltar, onExercicio, pessoa }: DetalheProps & { pessoa: Compartilhado | null }) {
   const catalogo = useCatalogo()
   const porSlug = useMemo(() => new Map((catalogo ?? []).map((e) => [e.slug, e])), [catalogo])
-  const treinos = useLiveQuery(() => treinosPassados(userId), [userId])
+  const treinos = useLiveQuery(() => treinosPassados(userId, pessoa), [userId, pessoa])
   if (!catalogo || !treinos) return null
   const t = treinos.find((x) => x.id === sessionId)
   if (!t) {
@@ -89,6 +110,7 @@ export function TreinoPassadoScreen({ userId, sessionId, onVoltar, onExercicio }
   return (
     <Tela titulo={formatarData(t.data)} onVoltar={onVoltar}>
       <div className="-mt-3">
+        {pessoa && <p className="text-neutral-400">Treino de {primeiroNome(pessoa)}</p>}
         <p className="text-lg font-semibold">{titulo(t)}</p>
         <p className="text-sm text-neutral-400">
           {diaDaSemana(t.data)}
