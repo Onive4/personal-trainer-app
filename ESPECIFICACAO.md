@@ -451,6 +451,18 @@ Revisão da tela do treino depois do primeiro uso real (migração `0014`, `src/
 Evolução de e1RM por exercício; volume semanal por músculo; peso com média móvel; medidas; aderência.
 *Pronto quando:* dá para responder "o que progrediu nos últimos 3 meses" em uma tela.
 
+Decisões do M6 (sem migração; motor em `src/engine/evolucao.ts`, telas em `src/features/evolucao/`):
+- **Período:** 1 mês (4 semanas), 3 meses (13 semanas) ou tudo, sempre a partir de uma segunda-feira. A escolha vale para a tela geral e a do exercício.
+- **O que conta como treino feito:** sessão concluída com ao menos uma série válida. A data é a das séries, não a de quando o treino foi aberto.
+- **Força por exercício:** cada treino vira um ponto (a melhor série do dia, por `carga × (1 + reps/30)`; sem carga, repetições). Compara o melhor dos 2 primeiros com o melhor dos 2 últimos treinos do período (1 de cada lado com menos de 4), e são essas as séries escritas na tela: "subiu" acima de 2%; "parou" (±2%) e "caiu" só a partir de 4 treinos, e antes disso aparece "ainda é cedo". Semana leve fica de fora. Só compara a mesma medida, e placas só na mesma academia e máquina. O gráfico não mostra o número estimado, só as séries reais. A revisão de fim de fase (seção 9) continua com a média, porque decide trocas.
+- **Séries por músculo:** média das semanas inteiras, com o peso 1 / 0,5 da seção 6.1, ao lado do que o treino em vigor pede. Sem semana inteira, mostra a última semana com treino.
+- **Frequência:** feitos e previstos por semana, pelo plano em vigor no fim dela. A semana do começo e a atual aparecem, mas não entram na porcentagem; semana sem treino entra.
+- **Peso e medidas:** pesagens e média de 7 dias (mínimo de 3 pesagens na janela, como na seção 11); medidas com a primeira e a última do período, sem cor de bom ou ruim. Correção no mesmo dia vale no lugar da anterior.
+- **Histórico:** treinos anteriores por data e o detalhe de cada um. A duração some quando as séries foram anotadas de uma vez (menos de 1 min por série em média).
+- **Recharts** (MIT, gratuito, sem serviço) só nas linhas de força e peso, num arquivo separado que o service worker guarda: abre sem sinal. As barras e a frequência são HTML.
+- **Treino preso:** aprovar uma fase nova fecha o treino que ficou aberto na anterior (com séries, concluído com a hora da última; sem séries, cancelado). A verificação roda também ao abrir o app com sinal, e o treino preso nunca aparece no lugar do novo. Terminar sem nenhuma série cancela; sessões vazias antigas são ignoradas na sequência, na fase e nas contas.
+- **Fora do M6:** um ver a evolução do outro (`compartilhar_progresso`), que depende de novas regras de leitura no banco.
+
 ---
 
 ## 14. Testes do motor

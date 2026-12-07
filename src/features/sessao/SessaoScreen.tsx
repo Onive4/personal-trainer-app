@@ -144,8 +144,8 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
     }
     descanso.pular()
     sessionStorage.removeItem(chaveEscolhido)
-    await terminarSessao(sessao)
-    onIr(`/treino/fim/${sessao.id}`, true)
+    const status = await terminarSessao(sessao)
+    onIr(status === 'concluida' ? `/treino/fim/${sessao.id}` : '/', true)
   }
 
   const cancelar = async () => {
@@ -367,7 +367,7 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
           onClick={() => void terminar()}
           className={`min-h-12 shrink-0 rounded-xl px-3 text-sm font-semibold ${confirmarFim ? 'bg-amber-700 text-white' : 'border border-neutral-700'}`}
         >
-          {confirmarFim ? `Faltam ${faltam} séries. Terminar mesmo?` : 'Terminar'}
+          {!confirmarFim ? 'Terminar' : validas.length === 0 ? 'Nenhuma série feita. Sair sem contar?' : `Faltam ${faltam} séries. Terminar mesmo?`}
         </button>
       </header>
 
@@ -708,7 +708,7 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
         </section>
       )}
 
-      {logs.length === 0 && (
+      {validas.length === 0 && (
         <button
           type="button"
           onClick={() => void cancelar()}

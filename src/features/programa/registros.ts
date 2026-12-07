@@ -17,6 +17,7 @@ import {
 import { enviarFila } from '../../api/sincronizacao'
 import { anamneseAtual } from '../perfil/registros'
 import { academiaAtiva } from '../academias/registros'
+import { fecharPresas } from '../sessao/feitas'
 
 const agora = () => new Date().toISOString()
 export const chaveSlot = (s: Pick<SlotProposto, 'dia' | 'ordem'>) => `${s.dia}-${s.ordem}`
@@ -220,5 +221,7 @@ export async function aprovarProposta(userId: string, catalogo: readonly Exercic
     for (const s of slots) await enfileirarSync('slots', 'insert', { ...s })
     await db.propostas.delete(userId)
   })
+  // Treino que ficou aberto na fase anterior não pode abrir no lugar do novo.
+  await fecharPresas(userId)
   void enviarFila().catch(() => {})
 }

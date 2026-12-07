@@ -14,6 +14,7 @@ import { enviarFila } from '../../api/sincronizacao'
 import { anamneseAtual } from '../perfil/registros'
 import { academiaAtiva } from '../academias/registros'
 import { programaAtual } from '../programa/registros'
+import { sessoesDaFase } from '../sessao/feitas'
 
 const agora = () => new Date().toISOString()
 
@@ -90,7 +91,7 @@ export async function volumePctAtual(mesocycleId: string, diasSemana: number): P
   const iv = await db.interventions.where('mesocycle_id').equals(mesocycleId).toArray()
   const ultima = iv.filter((i) => i.status === 'aceita' && i.tipo === 'menos_series').sort((a, b) => b.created_at.localeCompare(a.created_at))[0]
   if (!ultima) return 100
-  const depois = (await db.sessions.where('mesocycle_id').equals(mesocycleId).toArray()).filter(
+  const depois = (await sessoesDaFase(mesocycleId)).filter(
     (s) => s.status !== 'abandonada' && s.iniciada_em >= ultima.created_at,
   )
   return depois.length < diasSemana ? Number(ultima.dados.volume_pct ?? 80) : 100
@@ -134,7 +135,7 @@ export async function sugestoesAtuais(userId: string, catalogo: readonly Exercic
   const porSlug = new Map(catalogo.map((e) => [e.slug, e]))
   const [historicos, sessoes, intervencoes, leve] = await Promise.all([
     historicosDaFase(userId, mesociclo, slots, porSlug),
-    db.sessions.where('mesocycle_id').equals(mesociclo.id).toArray(),
+    sessoesDaFase(mesociclo.id),
     db.interventions.where('mesocycle_id').equals(mesociclo.id).toArray(),
     leveDesde(mesociclo.id),
   ])
@@ -226,7 +227,7 @@ export async function diagnosticoAtual(userId: string, catalogo: readonly Exerci
   const [historicos, sessoes, medidas] = await Promise.all([
     // Inclui slots substituídos: a evolução da fase toda.
     historicosDaFase(userId, mesociclo, todos, porSlug),
-    db.sessions.where('mesocycle_id').equals(mesociclo.id).toArray(),
+    sessoesDaFase(mesociclo.id),
     db.measurements.where('profile_id').equals(userId).toArray(),
   ])
   const feitas = sessoes.filter((s) => s.status === 'concluida')

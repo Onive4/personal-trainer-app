@@ -159,6 +159,27 @@ export function HomeScreen({ userId, email, nomeDaSessao, online, onIr, onSair }
         </button>
       )}
 
+      {anamnese && (
+        <div className="grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            onClick={() => onIr('/evolucao')}
+            className="flex min-h-24 flex-col justify-between rounded-2xl bg-neutral-900 p-4 text-left active:bg-neutral-800"
+          >
+            <span className="text-sm text-neutral-400">Evolução</span>
+            <span className="text-lg leading-tight font-semibold">O que progrediu</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onIr('/historico')}
+            className="flex min-h-24 flex-col justify-between rounded-2xl bg-neutral-900 p-4 text-left active:bg-neutral-800"
+          >
+            <span className="text-sm text-neutral-400">Histórico</span>
+            <span className="text-lg leading-tight font-semibold">Treinos anteriores</span>
+          </button>
+        </div>
+      )}
+
       {anamnese && anamnese.clearance_status !== 'orientar_avaliacao' && (
         <button
           type="button"

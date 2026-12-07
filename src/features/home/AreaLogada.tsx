@@ -17,6 +17,10 @@ import { TreinoScreen } from '../sessao/TreinoScreen'
 import { ResumoSessaoScreen } from '../sessao/ResumoSessaoScreen'
 import { SugestoesScreen } from '../progresso/SugestoesScreen'
 import { FimDaFaseScreen } from '../progresso/FimDaFaseScreen'
+import { fecharPresas } from '../sessao/feitas'
+import { EvolucaoScreen } from '../evolucao/EvolucaoScreen'
+import { EvolucaoExercicioScreen } from '../evolucao/EvolucaoExercicioScreen'
+import { HistoricoScreen, TreinoPassadoScreen } from '../evolucao/HistoricoScreen'
 
 function assinarConexao(f: () => void) {
   window.addEventListener('online', f)
@@ -47,6 +51,10 @@ export function AreaLogada({ userId, email, nomeDaSessao, onSair }: Props) {
     if (!online) return
     void sincronizarPerfil(userId)
     void sincronizarTudo(userId)
+      // Treino aberto numa fase que terminou (neste ou no outro aparelho).
+      .then(() => fecharPresas(userId))
+      .then((n) => (n > 0 ? enviarFila() : undefined))
+      .catch(() => {})
   }, [userId, online])
 
   // Ao voltar para o app (tela desbloqueada, troca de aplicativo), envia o que ficou pendente.
@@ -86,7 +94,21 @@ export function AreaLogada({ userId, email, nomeDaSessao, onSair }: Props) {
     return <ResumoSessaoScreen sessionId={caminho.slice('/treino/fim/'.length)} onInicio={() => ir('/', true)} />
   }
 
+  const abrirEvolucao = (s: string) => ir(`/evolucao/${encodeURIComponent(s)}`)
+
+  if (caminho.startsWith('/evolucao/')) {
+    const slug = decodeURIComponent(caminho.slice('/evolucao/'.length))
+    return <EvolucaoExercicioScreen userId={userId} slug={slug} onVoltar={voltar} onComoFazer={() => abrirExercicio(slug)} />
+  }
+  if (caminho.startsWith('/historico/')) {
+    return <TreinoPassadoScreen userId={userId} sessionId={caminho.slice('/historico/'.length)} onVoltar={voltar} onExercicio={abrirEvolucao} />
+  }
+
   switch (caminho) {
+    case '/evolucao':
+      return <EvolucaoScreen userId={userId} onVoltar={voltar} onIr={ir} />
+    case '/historico':
+      return <HistoricoScreen userId={userId} onVoltar={voltar} onIr={ir} />
     case '/progresso/sugestoes':
       return <SugestoesScreen userId={userId} onVoltar={voltar} />
     case '/progresso/fase':

@@ -10,13 +10,14 @@ import { hojeSP } from '../../ui/datas'
 import { academiaAtiva } from '../academias/registros'
 import { programaAtual, type ProgramaAtual } from '../programa/registros'
 import { leveDesde, volumePctAtual } from '../progresso/registros'
+import { sessoesAbertas, sessoesDaFase } from './feitas'
 
 const agora = () => new Date().toISOString()
 const enviar = () => void enviarFila().catch(() => {})
 
 export async function sessaoEmAndamento(userId: string): Promise<Session | undefined> {
-  const lista = await db.sessions.where('[profile_id+status]').equals([userId, 'em_andamento']).toArray()
-  return lista.sort((a, b) => b.iniciada_em.localeCompare(a.iniciada_em))[0]
+  const { atuais } = await sessoesAbertas(userId)
+  return atuais.sort((a, b) => b.iniciada_em.localeCompare(a.iniciada_em))[0]
 }
 
 export interface Planejamento extends ProximoTreino {
@@ -30,7 +31,7 @@ export interface Planejamento extends ProximoTreino {
 export async function planejamento(userId: string): Promise<Planejamento | undefined> {
   const atual = await programaAtual(userId)
   if (!atual) return undefined
-  const sessoes = await db.sessions.where('mesocycle_id').equals(atual.mesociclo.id).toArray()
+  const sessoes = await sessoesDaFase(atual.mesociclo.id)
   const dias = new Set(atual.slots.map((s) => s.dia)).size || atual.programa.dias_semana
   return {
     ...proximoTreino(sessoes, dias, atual.mesociclo.semanas, await leveDesde(atual.mesociclo.id)),
@@ -121,9 +122,12 @@ export function continuarSessao(sessao: Session) {
   return alterarSessao(sessao, { pausas: semPausaAberta(sessao, agora()) })
 }
 
-export function terminarSessao(sessao: Session) {
+/** Termina o treino. Sem nenhuma série registrada não houve treino: fica como cancelado. */
+export async function terminarSessao(sessao: Session): Promise<'concluida' | 'abandonada'> {
   const t = agora()
-  return alterarSessao(sessao, { status: 'concluida', terminada_em: t, ...(estaPausada(sessao) ? { pausas: semPausaAberta(sessao, t) } : {}) })
+  const status = seriesValidas(await seriesDaSessao(sessao.id)).length > 0 ? 'concluida' : 'abandonada'
+  await alterarSessao(sessao, { status, terminada_em: t, ...(estaPausada(sessao) ? { pausas: semPausaAberta(sessao, t) } : {}) })
+  return status
 }
 
 /** Treino aberto sem querer: sai do caminho e não conta como feito. */

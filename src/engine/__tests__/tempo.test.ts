@@ -3,7 +3,7 @@
  * esquecido aberto ("Revisão da tela do treino" na especificação).
  */
 import { describe, expect, it } from 'vitest'
-import { duracaoAtiva, estaPausada, type RegistroNoTempo } from '../tempo'
+import { duracaoAtiva, duracaoConfiavel, estaPausada, type RegistroNoTempo } from '../tempo'
 
 const h = (hhmm: string) => `2026-11-30T${hhmm}:00.000Z`
 const min = (ms: number) => Math.round(ms / 60_000)
@@ -62,6 +62,13 @@ describe('duração do treino', () => {
   it('sem nenhuma série: no máximo 15 min, terminado ou em andamento', () => {
     expect(min(duracaoAtiva({ iniciada_em: h('08:00'), terminada_em: h('19:00') }, [], h('19:00')))).toBe(15)
     expect(min(duracaoAtiva({ iniciada_em: h('08:00'), terminada_em: null }, [], h('19:00')))).toBe(15)
+  })
+
+  it('séries anotadas todas de uma vez não dizem a duração', () => {
+    const deUmaVez = Array.from({ length: 14 }, (_, i) => ({ created_at: new Date(Date.parse(h('22:01')) + i * 2000).toISOString(), minutos: null }))
+    expect(duracaoConfiavel(deUmaVez)).toBe(false)
+    expect(duracaoConfiavel(series('18:00', 14))).toBe(true)
+    expect(duracaoConfiavel([])).toBe(false)
   })
 
   it('sessão antiga, sem o campo de pausas', () => {

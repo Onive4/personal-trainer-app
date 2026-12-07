@@ -4,10 +4,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 // Sem rede: o envio automático não faz nada; o teste envia a fila à mão.
 vi.mock('../api/sincronizacao', () => ({ enviarFila: () => Promise.resolve() }))
 
-import { db, type Slot, type SyncOutboxItem } from '../db/schema'
+import { db, type Session, type Slot, type SyncOutboxItem } from '../db/schema'
 import { processarFila, type ResultadoEnvio } from '../db/sync'
 import { seriesValidas } from '../engine/progression'
-import { desfazerSerie, iniciarSessao, planejamento, registrarSerie, terminarSessao } from '../features/sessao/registros'
+import { desfazerSerie, iniciarSessao, planejamento, registrarSerie, sessaoEmAndamento, terminarSessao } from '../features/sessao/registros'
+import { fecharPresas, sessoesDaFase } from '../features/sessao/feitas'
 import { responderSugestao } from '../features/progresso/registros'
 import { programaAtual } from '../features/programa/registros'
 import type { SugestaoMotor } from '../engine/plateau'
@@ -50,6 +51,9 @@ beforeEach(async () => {
     slot(3, { dia: 2 }),
   ])
 })
+
+const umaSerie = (s: Session) =>
+  registrarSerie(s, { slot: { id: 'slot-1' }, exercise_id: 'ex-1', serie_num: 1, tipo_carga: 'kg', carga: 30, placas: null, reps: 10, rir: null, minutos: null })
 
 /** Servidor de mentira que cobra as mesmas regras do Supabase: dono, pai antes do filho, append-only. */
 function servidor() {
@@ -131,6 +135,42 @@ describe('treino inteiro em modo avião', () => {
   })
 })
 
+describe('treinos que não contam', () => {
+  it('terminar sem nenhuma série cancela o treino e não anda a sequência', async () => {
+    const s = await iniciarSessao(U, { dia: 1, semana: 1, readiness: null })
+    await desfazerSerie(await umaSerie(s))
+    expect(await terminarSessao(s)).toBe('abandonada')
+    expect(await planejamento(U)).toMatchObject({ dia: 1, semana: 1 })
+  })
+
+  it('treino vazio já gravado como concluído (versão antiga) é ignorado', async () => {
+    const s = await iniciarSessao(U, { dia: 1, semana: 1, readiness: null })
+    await db.sessions.update(s.id, { status: 'concluida' })
+    expect(await sessoesDaFase('meso-1')).toEqual([])
+    expect(await planejamento(U)).toMatchObject({ dia: 1 })
+  })
+
+  it('treino aberto numa fase encerrada some da tela e é fechado com a hora da última série', async () => {
+    const comSerie = await iniciarSessao(U, { dia: 1, semana: 1, readiness: null })
+    const log = await umaSerie(comSerie)
+    const vazio = await iniciarSessao(U, { dia: 2, semana: 1, readiness: null })
+    expect(await fecharPresas(U)).toBe(0) // fase em vigor: continua aberto
+    await db.mesocycles.update('meso-1', { status: 'concluido' })
+    expect(await sessaoEmAndamento(U)).toBeUndefined()
+    expect(await fecharPresas(U)).toBe(2)
+    expect(await db.sessions.get(comSerie.id)).toMatchObject({ status: 'concluida', terminada_em: log.created_at })
+    expect((await db.sessions.get(vazio.id))?.status).toBe('abandonada')
+    expect((await db.sync_outbox.toArray()).slice(-2).map((i) => [i.tabela, i.operacao])).toEqual([['sessions', 'update'], ['sessions', 'update']])
+  })
+
+  it('fase que ainda não foi baixada não fecha treino nenhum', async () => {
+    const s = await iniciarSessao(U, { dia: 1, semana: 1, readiness: null })
+    await db.mesocycles.clear()
+    expect(await fecharPresas(U)).toBe(0)
+    expect((await db.sessions.get(s.id))?.status).toBe('em_andamento')
+  })
+})
+
 describe('sugestões aceitas (M5)', () => {
   const sug = (p: Partial<SugestaoMotor>): SugestaoMotor => ({
     chave: 'A|slot-1', gatilho: 'A', degrau: 1, tipo: 'faixa_reps', slot_id: 'slot-1', exercise_id: 'ex-1',
@@ -158,10 +198,15 @@ describe('sugestões aceitas (M5)', () => {
     expect((await planejamento(U))?.volume_pct).toBe(80)
     const s1 = await iniciarSessao(U, { dia: 1, semana: 1, readiness: null })
     expect(s1.volume_pct).toBe(80)
+    await umaSerie(s1)
     await terminarSessao(s1)
     await responderSugestao(U, meso, sug({ chave: 'B|', gatilho: 'B', degrau: null, tipo: 'semana_leve', slot_id: null, dados: {} }), true, [])
     expect(await planejamento(U)).toMatchObject({ semana: 6, faseConcluida: false })
-    for (const dia of [2, 1]) await terminarSessao(await iniciarSessao(U, { dia, semana: 6, readiness: null }))
+    for (const dia of [2, 1]) {
+      const s = await iniciarSessao(U, { dia, semana: 6, readiness: null })
+      await umaSerie(s)
+      await terminarSessao(s)
+    }
     expect((await planejamento(U))?.faseConcluida).toBe(true)
   })
 })

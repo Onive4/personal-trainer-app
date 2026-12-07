@@ -39,6 +39,15 @@ const MIN = 60_000
 export const estaPausada = (s: SessaoNoTempo) => s.pausas?.some((p) => p.ate === null) ?? false
 
 /**
+ * Séries anotadas todas de uma vez, depois do treino, não dizem quanto ele
+ * durou: com menos de 1 min por série em média, a duração não é mostrada.
+ */
+export function duracaoConfiavel(registros: readonly RegistroNoTempo[]): boolean {
+  const t = registros.map((r) => Date.parse(r.created_at))
+  return t.length > 1 && Math.max(...t) - Math.min(...t) >= (t.length - 1) * MIN
+}
+
+/**
  * Tempo ativo, em milissegundos. Primeiro tira as pausas; depois, cada trecho
  * sem registro conta no máximo o seu limite (o aeróbico soma os minutos dele,
  * já que é registrado de uma vez no fim). Com o treino em andamento, o trecho
