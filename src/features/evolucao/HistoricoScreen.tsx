@@ -7,6 +7,7 @@ import { Button } from '../../ui/Button'
 import { Tela } from '../../ui/Tela'
 import { formatarData } from '../../ui/datas'
 import { useCatalogo } from '../exercicios/useCatalogo'
+import { INFO_TECNICA } from '../../engine/tecnicas'
 import { textoDuracao, textoSerie } from '../sessao/rotulos'
 import { DeQuem, NaoCompartilhaMais } from './DeQuem'
 import { treinosPassados, type TreinoPassado } from './registros'
@@ -134,6 +135,7 @@ function Detalhe({ userId, sessionId, onVoltar, onExercicio, pessoa }: DetalhePr
                     {i > 0 && ' · '}
                     <span className="whitespace-nowrap">
                       {textoSerie(s)}
+                      {s.tecnica && <span className="text-violet-300"> ({INFO_TECNICA[s.tecnica].nome.toLowerCase()})</span>}
                       {s.recorde && <span className="text-amber-300"> ★</span>}
                     </span>
                   </span>

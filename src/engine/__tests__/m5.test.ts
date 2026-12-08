@@ -201,7 +201,7 @@ describe('revisão da fase', () => {
     expect(d.exercicios_travados).toEqual(['rosca'])
     expect(d.peso).toEqual({ inicio: 82, fim: 80.5 })
     expect(d.frases[0]).toBe('Você fez 10 de 12 treinos previstos (83%).')
-    expect(enfaseDaProximaFase(d.musculos_travaram, ['gluteos', 'peito'])).toEqual(['biceps', 'gluteos'])
+    expect(enfaseDaProximaFase(d.musculos_travaram, ['gluteos', 'peito', 'quadriceps'])).toEqual(['gluteos', 'peito', 'quadriceps', 'biceps'])
   })
 })
 

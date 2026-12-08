@@ -3,11 +3,13 @@
  * motor (puro) e grava a resposta da pessoa. Aceitar um ajuste cria um slot
  * novo com substituiu_slot_id; nada é editado.
  */
-import type { Exercicio } from '../../engine/catalogo'
+import { contaSegundos, faixaDe, type Exercicio } from '../../engine/catalogo'
 import { sugestoesDoMotor, type HistoricoSlot, type SugestaoMotor } from '../../engine/plateau'
 import { proximaCarga, regiaoDe, seriesValidas, type SugestaoProgressao, type TreinoDoExercicio } from '../../engine/progression'
 import { diagnosticoFase, type DiagnosticoFase } from '../../engine/revisao'
 import { alternativas } from '../../engine/substitution'
+import { perfilTecnica, tecnicasPossiveis, type Tecnica } from '../../engine/tecnicas'
+import { exercicioParecido, ultimosTreinos, type TreinoNoHistorico } from '../../engine/historico'
 import { FAIXA_VOLUME, grupoDe, volumeSemanal } from '../../engine/volume'
 import { db, enfileirarSync, type Intervention, type Mesocycle, type Session, type SetLog, type Slot } from '../../db/schema'
 import { enviarFila } from '../../api/sincronizacao'
@@ -53,14 +55,24 @@ async function contexto(userId: string) {
   return { sessoes: new Map(sessoes.map((s) => [s.id, s])), semanasDe: (id: string) => semanas.get(id) ?? 0 }
 }
 
-/** Peso sugerido para hoje num exercício, olhando todo o histórico dele. */
-export async function progressaoDoExercicio(
+export interface MemoriaDoExercicio {
+  /** Peso sugerido para hoje, olhando todo o histórico do exercício. */
+  progressao: SugestaoProgressao | null
+  /** Os últimos 5 treinos, do mais novo ao mais velho. */
+  historico: TreinoNoHistorico[]
+  /** Só na primeira vez: o que a pessoa usou num exercício parecido. */
+  parecido: { nome: string; serie: SetLog } | null
+}
+
+/** Tudo o que o app lembra de um exercício, de qualquer dia e de qualquer fase. */
+export async function memoriaDoExercicio(
   userId: string,
   slot: Pick<Slot, 'rep_min' | 'rep_max' | 'series_alvo' | 'tipo'>,
   exercicio: Exercicio | undefined,
   sessaoAtual: string,
-): Promise<SugestaoProgressao | null> {
-  if (!exercicio || slot.tipo === 'aerobico') return null
+  porSlug: ReadonlyMap<string, Exercicio>,
+): Promise<MemoriaDoExercicio> {
+  if (!exercicio || slot.tipo === 'aerobico') return { progressao: null, historico: [], parecido: null }
   const [logs, ctx] = await Promise.all([
     db.set_logs.where('[profile_id+exercise_id]').equals([userId, exercicio.slug]).toArray(),
     contexto(userId),
@@ -70,14 +82,24 @@ export async function progressaoDoExercicio(
     ctx.sessoes,
     ctx.semanasDe,
   )
-  return proximaCarga({
-    rep_min: slot.rep_min,
-    rep_max: slot.rep_max,
+  const historico = ultimosTreinos(treinos)
+  let parecido: MemoriaDoExercicio['parecido'] = null
+  if (historico.length === 0) {
+    const todas = seriesValidas(await db.set_logs.where('profile_id').equals(userId).toArray()).filter((l) => l.session_id !== sessaoAtual)
+    const p = exercicioParecido(exercicio, todas, porSlug)
+    if (p) parecido = { nome: p.exercicio.nome_pt, serie: p.serie }
+  }
+  const [rep_min, rep_max] = faixaDe(exercicio.slug, slot.rep_min, slot.rep_max)
+  const progressao = proximaCarga({
+    rep_min,
+    rep_max,
     series_alvo: slot.series_alvo,
     regiao: regiaoDe(exercicio.musculo_primario),
     equipamento: exercicio.equipamento,
+    segundos: contaSegundos(exercicio.slug),
     historico: treinos,
   })
+  return { progressao, historico, parecido }
 }
 
 /** Desde quando a semana leve foi adiantada nesta fase (null = não foi). */
@@ -112,6 +134,7 @@ async function historicosDaFase(userId: string, mesociclo: Mesocycle, slots: rea
         rep_min: s.rep_min,
         rep_max: s.rep_max,
         series_alvo: s.series_alvo,
+        segundos: contaSegundos(s.exercise_id),
         // Mesmo exercício neste dia da semana (inclui o slot que ele substituiu).
         treinos: montarTreinos(
           logs.filter((l) => l.exercise_id === s.exercise_id && daFase.get(l.session_id)?.dia === s.dia),
@@ -153,6 +176,15 @@ export async function sugestoesAtuais(userId: string, catalogo: readonly Exercic
     sessoes,
     intervencoes,
     pausado: !!leve || concluidas >= dias * mesociclo.semanas,
+    variacao: (slotId) => {
+      const s = slots.find((x) => x.id === slotId)
+      const e = s && porSlug.get(s.exercise_id)
+      if (!e || !anamnese || s.tipo !== 'acessorio' || s.tecnica || s.series_alvo < 2) return null
+      const opcoes = tecnicasPossiveis(e, perfilTecnica(anamnese))
+      // A menos usada no plano, para variar de verdade.
+      const usos = (t: Tecnica) => slots.filter((x) => x.tecnica === t).length
+      return [...opcoes].sort((a, b) => usos(a) - usos(b))[0] ?? null
+    },
     alternativa: (slotId) => {
       const s = slots.find((x) => x.id === slotId)
       const e = s && porSlug.get(s.exercise_id)
@@ -177,7 +209,7 @@ export async function responderSugestao(userId: string, mesociclo: Mesocycle, s:
   const t = agora()
   const antigo = s.slot_id ? await db.slots.get(s.slot_id) : undefined
   let novo: Slot | null = null
-  if (aceita && antigo && (s.tipo === 'faixa_reps' || s.tipo === 'trocar_exercicio' || s.tipo === 'mais_series')) {
+  if (aceita && antigo && (s.tipo === 'variar_serie' || s.tipo === 'faixa_reps' || s.tipo === 'trocar_exercicio' || s.tipo === 'mais_series')) {
     const ex = s.tipo === 'trocar_exercicio' ? catalogo.find((e) => e.slug === s.dados.exercise_id) : undefined
     novo = {
       ...antigo,
@@ -185,6 +217,7 @@ export async function responderSugestao(userId: string, mesociclo: Mesocycle, s:
       substituiu_slot_id: antigo.id,
       created_at: t,
       motivo: `${s.titulo} — ${s.motivo}`,
+      ...(s.tipo === 'variar_serie' ? { tecnica: s.dados.tecnica as Tecnica } : {}),
       ...(s.tipo === 'faixa_reps' ? { rep_min: Number(s.dados.rep_min), rep_max: Number(s.dados.rep_max) } : {}),
       ...(s.tipo === 'mais_series' ? { series_alvo: Math.min(10, Number(s.dados.series_alvo)) } : {}),
       ...(ex ? { exercise_id: ex.slug, padrao_movimento: ex.padrao_movimento } : {}),

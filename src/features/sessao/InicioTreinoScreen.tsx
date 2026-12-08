@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { contaSegundos, faixaDe } from '../../engine/catalogo'
+import { memoriaDoExercicio } from '../progresso/registros'
 import { prontidaoBaixa, seriesNaSemana, type Readiness } from '../../engine/progression'
 import { useCatalogo } from '../exercicios/useCatalogo'
 import { Button } from '../../ui/Button'
 import { Tela } from '../../ui/Tela'
 import { iniciarSessao, planejamento } from './registros'
-import { PERGUNTAS_PRONTIDAO } from './rotulos'
+import { PERGUNTAS_PRONTIDAO, textoSerie } from './rotulos'
 
 interface Props {
   userId: string
@@ -21,6 +23,14 @@ export function InicioTreinoScreen({ userId, onVoltar, onIr }: Props) {
   const [dia, setDia] = useState<number | null>(null)
   const [respostas, setRespostas] = useState<Partial<Readiness>>({})
   const [iniciando, setIniciando] = useState(false)
+  /** A melhor série da última vez em cada exercício do plano. */
+  const ultimas = useLiveQuery(async () => {
+    if (!plano || !catalogo) return undefined
+    const pares = await Promise.all(
+      plano.atual.slots.map(async (s) => [s.id, (await memoriaDoExercicio(userId, s, porSlug.get(s.exercise_id), '', porSlug)).historico[0]?.melhor] as const),
+    )
+    return new Map(pares)
+  }, [plano, catalogo, porSlug, userId])
 
   if (plano === undefined) return null
   if (!plano) {
@@ -98,11 +108,14 @@ export function InicioTreinoScreen({ userId, onVoltar, onIr }: Props) {
                   .filter((s) => s.dia === d)
                   .map((s, i) => (
                     <li key={s.id} className="flex justify-between gap-2">
-                      <span className="truncate">
-                        {i + 1}. {porSlug.get(s.exercise_id)?.nome_pt ?? s.exercise_id}
+                      <span className="min-w-0">
+                        <span className="block truncate">
+                          {i + 1}. {porSlug.get(s.exercise_id)?.nome_pt ?? s.exercise_id}
+                        </span>
+                        {ultimas?.get(s.id) && <span className="block text-xs text-neutral-400">última vez: {textoSerie(ultimas.get(s.id)!)}</span>}
                       </span>
                       <span className="shrink-0 text-neutral-500">
-                        {s.tipo === 'aerobico' ? `${s.minutos} min` : `${seriesNaSemana(s.series_alvo, plano.semana, plano.atual.mesociclo.semanas, plano.volume_pct)} × ${s.rep_min}–${s.rep_max}`}
+                        {s.tipo === 'aerobico' ? `${s.minutos} min` : `${seriesNaSemana(s.series_alvo, plano.semana, plano.atual.mesociclo.semanas, plano.volume_pct)} × ${faixaDe(s.exercise_id, s.rep_min, s.rep_max).join('–')}${contaSegundos(s.exercise_id) ? ' s' : ''}`}
                       </span>
                     </li>
                   ))}

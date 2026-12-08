@@ -12,10 +12,11 @@
  * (escada, um degrau por vez em cada exercício). Nada é aplicado aqui: o
  * motor só sugere, a pessoa aceita ou recusa.
  */
+import { INFO_TECNICA, type Tecnica } from './tecnicas'
 import { e1rm, prontidaoBaixa, type Readiness, type SerieBase, type TreinoDoExercicio } from './progression'
 
 export type Gatilho = 'A' | 'B' | 'C' | 'D'
-export type TipoSugestao = 'faixa_reps' | 'trocar_exercicio' | 'mais_series' | 'semana_leve' | 'menos_series'
+export type TipoSugestao = 'variar_serie' | 'faixa_reps' | 'trocar_exercicio' | 'mais_series' | 'semana_leve' | 'menos_series'
 
 export interface HistoricoSlot {
   slot_id: string
@@ -24,6 +25,8 @@ export interface HistoricoSlot {
   rep_min: number
   rep_max: number
   series_alvo: number
+  /** Prancha e parecidos: trocar a faixa de repetições não faz sentido. */
+  segundos?: boolean
   /** Em ordem cronológica, nesta fase. */
   treinos: TreinoDoExercicio[]
 }
@@ -60,6 +63,8 @@ export interface EntradaPlato {
   slots: readonly HistoricoSlot[]
   sessoes: readonly SessaoReadiness[]
   intervencoes: readonly IntervencaoPassada[]
+  /** Variação de série que cabe no exercício, se ele ainda não tiver uma (degrau 0, só nos exercícios menores). */
+  variacao?: (slotId: string) => Tecnica | null
   /** Exercício alternativo do mesmo padrão e músculo, se houver (degrau 2). */
   alternativa: (slotId: string) => { slug: string; nome: string } | null
   /** O grupo do exercício ainda tem espaço até o teto de volume do nível (degrau 3)? */
@@ -208,12 +213,13 @@ export function sugestoesDoMotor(e: EntradaPlato): SugestaoMotor[] {
     const chave = `${g}|${s.slot_id}`
     const ultimo = treinos.at(-1)!.iniciada_em
     if (recusadaDepois(chave, ultimo)) continue
-    const feitos = ajustes.filter((a) => a.gatilho === 'A' || a.gatilho === 'C').length
+    const feitos = ajustes.filter((a) => (a.gatilho === 'A' || a.gatilho === 'C') && a.tipo !== 'variar_serie').length
+    const variou = ajustes.some((a) => a.tipo === 'variar_serie')
     const porque =
       g === 'A'
         ? 'Sua força neste exercício não sobe há 3 treinos, mesmo com esforço.'
         : 'O total de peso e repetições deste exercício está igual há 2 semanas.'
-    const sugestao = degrau(feitos + 1, s, e, porque)
+    const sugestao = degrau(feitos === 0 && !variou ? 0 : feitos + 1, s, e, porque)
     if (sugestao) r.push({ chave, gatilho: g, slot_id: s.slot_id, exercise_id: s.exercise_id, ...sugestao })
   }
   return r
@@ -226,7 +232,20 @@ function degrau(
   porque: string,
 ): Pick<SugestaoMotor, 'degrau' | 'tipo' | 'titulo' | 'motivo' | 'dados'> | null {
   for (let d = inicio; d <= 4; d++) {
+    if (d === 0) {
+      const t = e.variacao?.(s.slot_id)
+      if (!t) continue
+      const { nome, resumo } = INFO_TECNICA[t]
+      return {
+        degrau: 0,
+        tipo: 'variar_serie',
+        titulo: `${s.nome}: ${nome.toLowerCase()}`,
+        motivo: `${porque} Antes de mudar o exercício, faça a última série de um jeito diferente: ${resumo}. O treino explica o passo a passo.`,
+        dados: { tecnica: t },
+      }
+    }
     if (d === 1) {
+      if (s.segundos) continue
       const [min, max] = novaFaixa(s.rep_min, s.rep_max)
       return {
         degrau: 1,

@@ -150,12 +150,12 @@ export function diagnosticoFase(e: EntradaRevisao): DiagnosticoFase {
 }
 
 /**
- * Músculos prioritários da próxima fase (no máximo 2): primeiro um que
- * travou, depois os que a pessoa escolheu no questionário.
+ * Músculos prioritários da próxima fase: todos os que a pessoa escolheu no questionário
+ * e mais um que travou.
  */
 export function enfaseDaProximaFase(travaram: readonly string[], escolhidos: readonly string[]): string[] {
   const comMeta = travaram.filter((m) => grupoDe(m) !== null)
-  return [...new Set([...comMeta.slice(0, 1), ...escolhidos])].slice(0, 2)
+  return [...new Set([...escolhidos, ...comMeta.slice(0, 1)])]
 }
 
 const fmt = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',')

@@ -1,9 +1,11 @@
 import type { Grupo } from '../../engine/volume'
+import { contaSegundos, faixaDe } from '../../engine/catalogo'
 import { rotuloMusculo } from '../exercicios/rotulos'
 
 export const rotuloGrupo = (g: Grupo) => (g === 'costas' ? 'Costas' : rotuloMusculo(g))
 
 interface SlotTexto {
+  exercise_id: string
   tipo: string
   series_alvo: number
   rep_min: number
@@ -14,7 +16,8 @@ interface SlotTexto {
 /** "3 séries de 8 a 12" ou "15 minutos". */
 export function textoPrescricao(s: SlotTexto): string {
   if (s.tipo === 'aerobico') return `${s.minutos ?? 10} minutos`
-  return `${s.series_alvo} ${s.series_alvo === 1 ? 'série' : 'séries'} de ${s.rep_min} a ${s.rep_max}`
+  const [min, max] = faixaDe(s.exercise_id, s.rep_min, s.rep_max)
+  return `${s.series_alvo} ${s.series_alvo === 1 ? 'série' : 'séries'} de ${min} a ${max}${contaSegundos(s.exercise_id) ? ' segundos' : ''}`
 }
 
 /** Esforço em palavras (no lugar de "RIR"). */

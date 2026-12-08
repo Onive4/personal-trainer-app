@@ -14,6 +14,7 @@ interface Props {
 }
 
 const ROTULO_TIPO: Record<SugestaoMotor['tipo'], string> = {
+  variar_serie: 'Variar a última série',
   faixa_reps: 'Mudar repetições',
   trocar_exercicio: 'Trocar exercício',
   mais_series: 'Mais séries',

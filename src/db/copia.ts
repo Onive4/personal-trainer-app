@@ -22,11 +22,11 @@ const COLUNAS = {
   programs: 'nome:s objetivo:s dias_semana:n criado_em:s ativo:b updated_at:s',
   mesocycles: 'program_id:s numero:n semanas:n enfase:a status:s diagnostico:o aprovado_em:s? created_at:s updated_at:s',
   slots:
-    'mesocycle_id:s dia:n ordem:n exercise_id:s padrao_movimento:s tipo:s minutos:n? series_alvo:n rep_min:n rep_max:n rir_semana:a substituiu_slot_id:s? motivo:s created_at:s',
+    'mesocycle_id:s dia:n ordem:n exercise_id:s padrao_movimento:s tipo:s minutos:n? series_alvo:n rep_min:n rep_max:n rir_semana:a substituiu_slot_id:s? tecnica:s? motivo:s created_at:s',
   sessions:
     'mesocycle_id:s dia:n semana:n data_prevista:s? data_realizada:s readiness:o? status:s trocas:o={} esforcos:o={} volume_pct:n=100 pausas:a=[] gym_id:s? iniciada_em:s terminada_em:s? created_at:s updated_at:s',
   set_logs:
-    'session_id:s slot_id:s? exercise_id:s serie_num:n tipo_carga:s carga:n? placas:n? reps:n? rir:n? minutos:n? e1rm:n? recorde:b gym_id:s? maquina_label:s? observacao:s? substitui_id:s? anulada:b created_at:s',
+    'session_id:s slot_id:s? exercise_id:s serie_num:n tipo_carga:s carga:n? placas:n? reps:n? rir:n? minutos:n? e1rm:n? recorde:b gym_id:s? maquina_label:s? observacao:s? substitui_id:s? anulada:b tecnica:s? created_at:s',
   interventions:
     'mesocycle_id:s slot_id:s? novo_slot_id:s? exercise_id:s? gatilho:s degrau:n? tipo:s status:s titulo:s motivo:s dados:o created_at:s',
   anamneses: 'versao:n respostas:o clearance_status:s constraints:a nivel:s objetivo:s liberacao:o? data:s',

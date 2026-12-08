@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
   descansoSegundos,
@@ -11,7 +11,9 @@ import {
   type Esforco,
   type TipoCarga,
 } from '../../engine/progression'
+import { contaSegundos, faixaDe } from '../../engine/catalogo'
 import { alternativas } from '../../engine/substitution'
+import { ajustarSugestao, INFO_TECNICA, perfilTecnica, tecnicaDaSerie, type Tecnica } from '../../engine/tecnicas'
 import { duracaoAtiva, estaPausada } from '../../engine/tempo'
 import { db, type Session, type SetLog, type Slot } from '../../db/schema'
 import { num } from '../../ui/datas'
@@ -19,7 +21,9 @@ import { useCatalogo } from '../exercicios/useCatalogo'
 import { anamneseAtual } from '../perfil/registros'
 import { academiaAtiva } from '../academias/registros'
 import { BarraDescanso, useDescanso, useTelaAcesa } from './Descanso'
-import { progressaoDoExercicio } from '../progresso/registros'
+import { memoriaDoExercicio } from '../progresso/registros'
+import { UltimaVez } from './UltimaVez'
+import { Variacao } from './Variacao'
 import {
   abandonarSessao,
   avaliarExercicio,
@@ -29,7 +33,6 @@ import {
   registrarSerie,
   terminarSessao,
   trocarHoje,
-  ultimasVezes,
 } from './registros'
 import { textoDuracao, textoSerie } from './rotulos'
 
@@ -77,14 +80,12 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
     const slots = slotsVigentes(slotsMeso)
       .filter((s) => s.dia === sessao.dia)
       .sort((a, b) => a.ordem - b.ordem)
-    const exercicios = slots.map((s) => sessao.trocas[s.id] ?? s.exercise_id)
-    const ultimas = await ultimasVezes(sessao.profile_id, exercicios, sessao.id)
-    const progressoes = new Map(
+    const memorias = new Map(
       await Promise.all(
-        slots.map(async (s) => [s.id, await progressaoDoExercicio(sessao.profile_id, s, porSlug.get(sessao.trocas[s.id] ?? s.exercise_id), sessao.id)] as const),
+        slots.map(async (s) => [s.id, await memoriaDoExercicio(sessao.profile_id, s, porSlug.get(sessao.trocas[s.id] ?? s.exercise_id), sessao.id, porSlug)] as const),
       ),
     )
-    return { meso, slots, logs, ultimas, progressoes, anamnese, gym }
+    return { meso, slots, logs, memorias, anamnese, gym }
   }, [sessao, porSlug])
 
   // O exercício aberto sobrevive a recarregar a página: quem pulou um não volta para ele sem querer.
@@ -93,6 +94,9 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
   const [pulados, setPulados] = useState<ReadonlySet<string>>(new Set())
   const [confirmarCancelar, setConfirmarCancelar] = useState(false)
   const [tipos, setTipos] = useState<Record<string, TipoCarga>>({})
+  /** Exercícios em que a pessoa preferiu a série normal hoje. Sobrevive a recarregar a página. */
+  const chaveNormais = `treino:${sessao.id}:normais`
+  const [normais, setNormais] = useState<ReadonlySet<string>>(() => new Set((sessionStorage.getItem(chaveNormais) ?? '').split(',').filter(Boolean)))
   const [extras, setExtras] = useState<Record<string, number>>({})
   const [edicao, setEdicao] = useState<{ chave: string; v: Valores } | null>(null)
   const [editando, setEditando] = useState<SetLog | null>(null)
@@ -100,11 +104,12 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
   const [trocando, setTrocando] = useState(false)
   const [lista, setLista] = useState(false)
   const [ajuda, setAjuda] = useState(false)
+  const [medida, setMedida] = useState(false)
   const [confirmarFim, setConfirmarFim] = useState(false)
   const [gravando, setGravando] = useState(false)
 
   if (!dados || !catalogo) return null
-  const { meso, slots, logs, ultimas, progressoes } = dados
+  const { meso, slots, logs, memorias } = dados
   const semanas = meso?.semanas ?? 6
   const leve = ehSemanaLeve(sessao.semana, semanas)
   const nomeDia = (meso?.diagnostico.dias as string[] | undefined)?.[sessao.dia - 1]
@@ -170,6 +175,7 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
     setTrocando(false)
     setLista(false)
     setAjuda(false)
+    setMedida(false)
     window.scrollTo(0, 0)
   }
 
@@ -198,7 +204,11 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
   let proximaNum = 1
   while (numsFeitos.has(proximaNum)) proximaNum++
   const total = Math.max(planejadas(slot) + (extras[slot.id] ?? 0), ...feitas.map((l) => l.serie_num))
-  const ultima = ultimas.get(exId) ?? []
+  const memoria = memorias.get(slot.id)
+  const ultima = memoria?.historico[0]?.series ?? []
+  const [repMin, repMax] = faixaDe(exId, slot.rep_min, slot.rep_max)
+  const segundos = contaSegundos(exId)
+  const unidadeReps = segundos ? 'segundos' : 'repetições'
   const tipo: TipoCarga = aerobico
     ? 'tempo'
     : (tipos[slot.id] ??
@@ -206,28 +216,48 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
       ultima.at(-1)?.tipo_carga ??
       tipoCargaPadrao(ex?.equipamento ?? '', ex?.padrao_movimento ?? ''))
   const ultimaMesmoTipo = ultima.filter((l) => l.tipo_carga === tipo)
-  const progressao = progressoes.get(slot.id)
+  const progressao = memoria?.progressao
   const progressaoHoje = progressao && progressao.tipo_carga === tipo && !leve ? progressao : null
   const comPeso = tipo === 'kg' || tipo === 'placas'
+  const primeiraVez = ultima.length === 0 && feitas.length === 0
 
   // Valores do editor aberto: a série que está sendo corrigida, ou a próxima.
   const serieNum = editando ? editando.serie_num : proximaNum
+  /** Variação que o plano pede nesta série. Sem questionário no aparelho, série normal. */
+  const perfil = dados.anamnese ? perfilTecnica(dados.anamnese) : null
+  const variacaoDa = (n: number): Tecnica | null =>
+    perfil && !aerobico && comPeso
+      ? tecnicaDaSerie({ tecnica: slot.tecnica, exercicio: ex, perfil, semana: sessao.semana, semanas, serieNum: n, planejadas: planejadas(slot) })
+      : null
+  const querNormal = normais.has(slot.id)
+  const alternarNormal = () => {
+    const n = new Set(normais)
+    if (!n.delete(slot.id)) n.add(slot.id)
+    setNormais(n)
+    sessionStorage.setItem(chaveNormais, [...n].join(','))
+    setEdicao(null)
+  }
+  // Corrigir uma série não muda o jeito como ela foi feita.
+  const tecnica = editando ? (editando.tecnica ?? null) : querNormal ? null : variacaoDa(serieNum)
   const chave = `${slot.id}:${serieNum}:${tipo}:${editando?.id ?? ''}`
+  const normal: Valores = sugestaoSerie({
+    feitasHoje: feitas.filter((l) => l.tipo_carga === tipo),
+    ultimaVez: ultimaMesmoTipo,
+    serieNum,
+    repMin,
+    minutosAlvo: slot.minutos,
+    semanaLeve: leve,
+    progressao: progressaoHoje,
+  })
   const sugerido: Valores = editando
-    ? { carga: editando.carga, placas: editando.placas, reps: editando.reps ?? slot.rep_min, minutos: editando.minutos }
-    : sugestaoSerie({
-        feitasHoje: feitas.filter((l) => l.tipo_carga === tipo),
-        ultimaVez: ultimaMesmoTipo,
-        serieNum,
-        repMin: slot.rep_min,
-        minutosAlvo: slot.minutos,
-        semanaLeve: leve,
-        progressao: progressaoHoje,
-      })
+    ? { carga: editando.carga, placas: editando.placas, reps: editando.reps ?? repMin, minutos: editando.minutos }
+    : tecnica
+      ? ajustarSugestao(tecnica, normal)
+      : normal
   const v = edicao?.chave === chave ? edicao.v : sugerido
   const mudar = (campos: Partial<Valores>) => setEdicao({ chave, v: { ...v, ...campos } })
   const faltaPeso = (tipo === 'kg' && !(v.carga && v.carga > 0)) || (tipo === 'placas' && !(v.placas && v.placas > 0))
-  const textoValores = (x: Valores) => textoSerie({ tipo_carga: tipo, ...x })
+  const textoValores = (x: Valores) => textoSerie({ exercise_id: exId, tipo_carga: tipo, ...x })
 
   const mostrarAviso = (t: string) => {
     setAviso(t)
@@ -244,7 +274,7 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
       if (pausada) await continuarSessao(sessao)
       const log = await registrarSerie(
         sessao,
-        { slot, exercise_id: exId, serie_num: serieNum, tipo_carga: tipo, carga: v.carga, placas: v.placas, reps: v.reps, rir: null, minutos: v.minutos },
+        { slot, exercise_id: exId, serie_num: serieNum, tipo_carga: tipo, carga: v.carga, placas: v.placas, reps: v.reps, rir: null, minutos: v.minutos, tecnica },
         editando ?? undefined,
       )
       setEdicao(null)
@@ -264,9 +294,10 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
   }
 
   // "Fiz todas iguais": as séries que faltam, com o peso e as repetições da última feita.
-  const base = feitas.at(-1)
+  // A série com variação fica de fora: ela se faz e se anota à parte.
+  const base = feitas.filter((l) => !l.tecnica).at(-1)
   const restantes = Array.from({ length: Math.max(0, planejadas(slot) - proximaNum + 1) }, (_, i) => proximaNum + i).filter(
-    (n) => !numsFeitos.has(n),
+    (n) => !numsFeitos.has(n) && (querNormal || !variacaoDa(n)),
   )
   const podeRepetir = !aerobico && !editando && !!base && restantes.length > 0
 
@@ -322,7 +353,7 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
         <>
           {comPeso ? (
             <Passo
-              rotulo={tipo === 'kg' ? 'Peso (kg)' : 'Placas'}
+              rotulo={tipo !== 'kg' ? 'Placas' : /halter/.test(ex?.equipamento ?? '') ? 'Peso de um halter (kg)' : 'Peso (kg)'}
               valor={tipo === 'kg' ? v.carga : v.placas}
               passo={1}
               decimal={tipo === 'kg'}
@@ -331,7 +362,7 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
           ) : (
             <p className="text-center text-sm text-neutral-300">Sem peso: só o peso do corpo</p>
           )}
-          <Passo rotulo="Repetições" valor={v.reps} passo={1} onChange={(n) => mudar({ reps: Math.max(0, Math.round(n ?? 0)) })} />
+          <Passo rotulo={segundos ? 'Segundos' : 'Repetições'} valor={v.reps} passo={segundos ? 5 : 1} onChange={(n) => mudar({ reps: Math.max(0, Math.round(n ?? 0)) })} />
         </>
       )}
       {botoes}
@@ -394,7 +425,10 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
       )}
 
       {aviso && (
-        <p role="status" className="rounded-xl bg-amber-400 p-3 text-center font-bold text-black">
+        <p
+          role="status"
+          className="pointer-events-none fixed inset-x-4 top-[calc(env(safe-area-inset-top)+0.75rem)] z-10 mx-auto max-w-sm rounded-xl bg-amber-400 p-3 text-center font-bold text-black shadow-lg"
+        >
           {aviso}
         </p>
       )}
@@ -467,7 +501,7 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
             <p className={`text-sm ${aerobico ? 'text-sky-300' : 'text-orange-300'}`}>
               {aerobico
                 ? `${slot.minutos} minutos`
-                : `${planejadas(slot)} ${planejadas(slot) === 1 ? 'série' : 'séries'} de ${slot.rep_min} a ${slot.rep_max} repetições`}
+                : `${planejadas(slot)} ${planejadas(slot) === 1 ? 'série' : 'séries'} de ${repMin} a ${repMax} ${unidadeReps}${ex?.unilateral ? ' de cada lado' : ''}`}
             </p>
             <button type="button" onClick={() => onAbrirExercicio(exId)} className="text-sm text-neutral-400 underline underline-offset-2">
               Como fazer
@@ -479,12 +513,8 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
           <p className="text-sm text-neutral-300">{slot.motivo}</p>
         ) : (
           <>
-            {ultimaMesmoTipo.length > 0 ? (
-              <p className="text-sm text-neutral-300">
-                Da última vez: <strong className="text-white">{ultimaMesmoTipo.map((l) => textoSerie(l)).join(' · ')}</strong>
-                {leve && ' · hoje, use cerca de 70% desse peso'}
-              </p>
-            ) : null}
+            {memoria && <UltimaVez key={exId} historico={memoria.historico} parecido={memoria.parecido} />}
+            {leve && ultimaMesmoTipo.length > 0 && <p className="text-sm text-neutral-300">Semana leve: hoje, use cerca de 70% do peso.</p>}
             {progressaoHoje && (
               <div className="rounded-xl border border-emerald-800 bg-emerald-950/40 p-3">
                 <p className="font-semibold text-emerald-300">{progressaoHoje.titulo}</p>
@@ -492,42 +522,59 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
               </div>
             )}
             <div>
-              {ultimaMesmoTipo.length === 0 && feitas.length === 0 ? (
+              {primeiraVez ? (
                 <p className="text-sm font-semibold text-neutral-200">
                   Primeira vez neste exercício: {comPeso ? 'comece leve.' : 'vá com calma e capriche na postura.'}
                 </p>
               ) : (
-                <button type="button" onClick={() => setAjuda(!ajuda)} className="min-h-10 text-left text-sm text-orange-400">
-                  {ajuda ? 'Fechar' : comPeso ? 'Como escolher o peso?' : 'Dica'}
-                </button>
+                <div className="-my-2 flex justify-between gap-3">
+                  <button type="button" onClick={() => setAjuda(!ajuda)} aria-expanded={ajuda} className="min-h-12 text-left text-sm text-orange-400">
+                    {ajuda ? 'Fechar dica' : comPeso ? 'Como escolher o peso?' : 'Dica'}
+                  </button>
+                  <button type="button" onClick={() => setMedida(!medida)} aria-expanded={medida} className="min-h-12 text-right text-sm text-neutral-400">
+                    {tipo === 'kg' ? 'Em quilos' : tipo === 'placas' ? 'Em placas' : 'Sem peso'} · <span className="text-orange-400">{medida ? 'fechar' : 'mudar'}</span>
+                  </button>
+                </div>
               )}
-              {(ajuda || (ultimaMesmoTipo.length === 0 && feitas.length === 0)) && (
+              {(ajuda || primeiraVez) && ex?.unilateral && (
+                <p className="mb-1 text-sm text-neutral-300">
+                  <strong className="text-white">Um lado por vez:</strong> os dois lados juntos contam como uma série.
+                </p>
+              )}
+              {(ajuda || primeiraVez) && (
                 <p className="text-sm text-neutral-300">
                   {comPeso
-                    ? `Use um peso com que você consiga fazer de ${slot.rep_min} a ${slot.rep_max} repetições com boa postura, e que as últimas fiquem difíceis. Fez mais de ${slot.rep_max} sem esforço? Aumente um pouco na próxima série. Não chegou a ${slot.rep_min}? Diminua.`
-                    : `Faça de ${slot.rep_min} a ${slot.rep_max} repetições com boa postura. Ficou fácil demais? Faça mais devagar ou acrescente uma série.`}
+                    ? `Escolha um peso em que as últimas repetições fiquem difíceis, sem perder a postura. Passou de ${repMax} com folga? Aumente. Não chegou a ${repMin}? Diminua.`
+                    : segundos
+                      ? `Segure a posição de ${repMin} a ${repMax} segundos, respirando normalmente. Perdeu a postura? Pare e anote o tempo que fez.`
+                      : `Faça de ${repMin} a ${repMax} repetições com boa postura. Ficou fácil demais? Faça mais devagar ou acrescente uma série.`}
                 </p>
               )}
             </div>
-            <p className="-mb-2 text-xs text-neutral-400">Como o peso aparece no aparelho:</p>
-            <div className="flex gap-1" role="group" aria-label="Como o peso aparece no aparelho">
-              {MEDIDAS.map((m) => (
-                <button
-                  key={m.valor}
-                  type="button"
-                  onClick={() => setTipos({ ...tipos, [slot.id]: m.valor })}
-                  className={`min-h-10 flex-1 rounded-lg text-sm ${
-                    (tipo === m.valor || (m.valor === 'peso_corporal' && tipo === 'elastico')) ? 'bg-neutral-100 font-semibold text-black' : 'bg-neutral-800 text-neutral-300'
-                  }`}
-                >
-                  {m.rotulo}
-                </button>
-              ))}
-            </div>
-            {tipo === 'placas' && (
-              <p className="-mt-1 text-xs text-neutral-400">
-                Máquina com pino: anote o número da placa onde o pino está (se a placa mostrar quilos, escolha Quilos).
-              </p>
+            {/* Quem já fez o exercício já escolheu a medida: fica recolhida para o botão caber na tela. */}
+            {(medida || primeiraVez) && (
+              <>
+                <p className="-mb-2 text-xs text-neutral-400">Como o peso aparece no aparelho:</p>
+                <div className="flex gap-1" role="group" aria-label="Como o peso aparece no aparelho">
+                  {MEDIDAS.map((m) => (
+                    <button
+                      key={m.valor}
+                      type="button"
+                      onClick={() => setTipos({ ...tipos, [slot.id]: m.valor })}
+                      className={`min-h-12 flex-1 rounded-lg text-sm ${
+                        (tipo === m.valor || (m.valor === 'peso_corporal' && tipo === 'elastico')) ? 'bg-neutral-100 font-semibold text-black' : 'bg-neutral-800 text-neutral-300'
+                      }`}
+                    >
+                      {m.rotulo}
+                    </button>
+                  ))}
+                </div>
+                {tipo === 'placas' && (
+                  <p className="-mt-1 text-xs text-neutral-400">
+                    Máquina com pino: anote o número da placa onde o pino está (se a placa mostrar quilos, escolha Quilos).
+                  </p>
+                )}
+              </>
             )}
           </>
         )}
@@ -573,6 +620,7 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
                     <span className="flex-1">
                       <span className="text-sm text-neutral-400">{nome}</span>{' '}
                       <span className="font-semibold">{textoSerie(feita)}</span>
+                      {feita.tecnica && <span className="block text-xs text-violet-300">{INFO_TECNICA[feita.tecnica].nome}</span>}
                       {feita.recorde && <span className="text-amber-300"> ★</span>}
                     </span>
                     <span className="text-sm text-neutral-400">Editar</span>
@@ -582,10 +630,16 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
             }
             if (n === proximaNum && !editando) {
               return (
-                <li key={n} className="flex flex-col gap-2">
+                <SerieAtual key={`${slot.id}:${n}`} rolar={n > 1}>
                   <p className="text-sm font-semibold">
                     {nome} <span className="font-normal text-neutral-400">· faça e confirme o que fez</span>
                   </p>
+                  {tecnica && <Variacao key={`${slot.id}:${tecnica}`} tecnica={tecnica} onNormal={alternarNormal} />}
+                  {querNormal && variacaoDa(n) && (
+                    <button type="button" onClick={alternarNormal} className="min-h-12 text-left text-sm text-violet-300">
+                      Fazer com a variação: {INFO_TECNICA[variacaoDa(n)!].nome.toLowerCase()}
+                    </button>
+                  )}
                   {editor(
                     <>
                       <BotaoGrande onClick={() => void salvar()} disabled={gravando || (faltaPeso && !aerobico)}>
@@ -599,20 +653,25 @@ export function SessaoScreen({ sessao, onVoltar, onIr, onAbrirExercicio }: Props
                           disabled={gravando}
                           className="min-h-12 rounded-xl border border-emerald-800 px-3 text-sm text-emerald-200 disabled:opacity-40"
                         >
-                          {restantes.length === 1 ? 'Fiz a última igual' : `Fiz as outras ${restantes.length} iguais`} ·{' '}
+                          {restantes.length === 1 ? (restantes[0] === planejadas(slot) ? 'Fiz a última igual' : 'Fiz a próxima igual') : restantes.at(-1) === planejadas(slot) ? `Fiz as outras ${restantes.length} iguais` : `Fiz as próximas ${restantes.length} iguais`} ·{' '}
                           <span className="font-semibold">{textoSerie(base)}</span>
                         </button>
                       )}
                     </>,
                   )}
-                </li>
+                </SerieAtual>
               )
             }
             return (
               <li key={n} className="flex min-h-12 items-center gap-3 rounded-xl border border-dashed border-neutral-700 px-3 text-neutral-400">
                 <span className="text-lg">○</span>
                 <span className="flex-1 text-sm">
-                  {nome} {!faltaPeso && <span className="text-neutral-300">· {textoValores(v)}</span>}
+                  {nome}{' '}
+                  {variacaoDa(n) && !querNormal ? (
+                    <span className="text-violet-300">· {INFO_TECNICA[variacaoDa(n)!].nome.toLowerCase()}</span>
+                  ) : (
+                    !faltaPeso && <span className="text-neutral-300">· {textoValores(v)}</span>
+                  )}
                 </span>
               </li>
             )
@@ -736,6 +795,22 @@ function RelogioTreino({ sessao, logs }: { sessao: Session; logs: readonly SetLo
     <p className="flex-1 text-sm text-neutral-300">
       Tempo de treino: <strong className="text-white tabular-nums">{textoDuracao(duracaoAtiva(sessao, logs, agora))}</strong>
     </p>
+  )
+}
+
+/**
+ * A série a fazer agora. Da segunda em diante, sobe a tela só o necessário para os campos e o
+ * "Feito" ficarem acima do cronômetro: ninguém rola a tela entre uma série e outra.
+ */
+function SerieAtual({ rolar, children }: { rolar: boolean; children: ReactNode }) {
+  const ref = useRef<HTMLLIElement>(null)
+  useEffect(() => {
+    if (rolar) ref.current?.scrollIntoView({ block: 'nearest' })
+  }, [rolar])
+  return (
+    <li ref={ref} className="flex scroll-mb-24 flex-col gap-2">
+      {children}
+    </li>
   )
 }
 

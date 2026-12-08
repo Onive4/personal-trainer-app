@@ -28,6 +28,19 @@ export interface Exercicio {
   contraindicacoes: string[]
 }
 
+/** Exercícios parados: a "repetição" deles é o segundo. O registro usa o mesmo campo. */
+const EM_SEGUNDOS = new Set(['Plank', 'Side_Bridge'])
+export const contaSegundos = (slug: string) => EM_SEGUNDOS.has(slug)
+
+/**
+ * Faixa que vale para o exercício feito. Prancha usa 20 a 40 segundos, inclusive nos planos
+ * antigos, que pediam 10 a 15 repetições; trocada por um abdominal, volta a contar repetições.
+ */
+export function faixaDe(slug: string, rep_min: number, rep_max: number): [number, number] {
+  if (contaSegundos(slug)) return rep_min < 20 ? [20, 40] : [rep_min, rep_max]
+  return rep_min >= 20 ? [10, 15] : [rep_min, rep_max]
+}
+
 /** Equipamento que toda academia tem. */
 export const SEMPRE_DISPONIVEL = new Set(['peso_corporal'])
 

@@ -11,6 +11,7 @@ import type {
 import type { PropostaMesociclo } from '../engine/builder'
 import type { DiagnosticoFase } from '../engine/revisao'
 import type { Esforco, Readiness, TipoCarga } from '../engine/progression'
+import type { Tecnica } from '../engine/tecnicas'
 import type { Pausa } from '../engine/tempo'
 
 export type { Sexo }
@@ -141,6 +142,8 @@ export interface Slot {
   rep_max: number
   rir_semana: number[]
   substituiu_slot_id: string | null
+  /** Variação pedida na última série. Planos antigos: ausente = série normal. */
+  tecnica?: Tecnica | null
   motivo: string
   created_at: string
 }
@@ -210,11 +213,13 @@ export interface SetLog {
   observacao: string | null
   substitui_id: string | null
   anulada: boolean
+  /** Variação feita nesta série. Registros antigos: ausente = série normal. */
+  tecnica?: Tecnica | null
   created_at: string
 }
 
 export type GatilhoPlato = 'A' | 'B' | 'C' | 'D'
-export type TipoIntervencao = 'faixa_reps' | 'trocar_exercicio' | 'mais_series' | 'semana_leve' | 'menos_series'
+export type TipoIntervencao = 'variar_serie' | 'faixa_reps' | 'trocar_exercicio' | 'mais_series' | 'semana_leve' | 'menos_series'
 
 /** Resposta a uma sugestão do motor (seção 8). Append-only. */
 export interface Intervention {

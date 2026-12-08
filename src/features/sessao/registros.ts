@@ -5,6 +5,7 @@
 import { e1rm, proximoTreino, seriesValidas, tipoRecorde, type Esforco, type ProximoTreino, type Readiness, type TipoCarga, type TipoRecorde } from '../../engine/progression'
 import { db, enfileirarSync, type Session, type SetLog, type Slot } from '../../db/schema'
 import { enviarFila } from '../../api/sincronizacao'
+import type { Tecnica } from '../../engine/tecnicas'
 import { estaPausada } from '../../engine/tempo'
 import { hojeSP } from '../../ui/datas'
 import { academiaAtiva } from '../academias/registros'
@@ -145,6 +146,8 @@ export interface DadosSerie {
   reps: number | null
   rir: number | null
   minutos: number | null
+  /** Variação feita. Ausente = série normal. */
+  tecnica?: Tecnica | null
 }
 
 /** Grava a série (ou a correção de uma, com substitui_id) e já diz se é recorde, e de quê. */
@@ -172,6 +175,7 @@ export async function registrarSerie(sessao: Session, d: DadosSerie, substitui?:
     observacao: null,
     substitui_id: substitui?.id ?? null,
     anulada: false,
+    tecnica: d.tecnica ?? null,
     created_at: agora(),
   }
   let tipo: TipoRecorde | null = null
@@ -199,20 +203,4 @@ export async function desfazerSerie(alvo: SetLog): Promise<void> {
 
 export async function seriesDaSessao(sessionId: string): Promise<SetLog[]> {
   return db.set_logs.where('session_id').equals(sessionId).toArray()
-}
-
-/**
- * Séries da última vez que o exercício foi feito, numa sessão anterior.
- * Mapa exercise_id → séries válidas daquela sessão, em ordem.
- */
-export async function ultimasVezes(userId: string, exercicios: readonly string[], sessaoAtual: string): Promise<Map<string, SetLog[]>> {
-  const r = new Map<string, SetLog[]>()
-  for (const ex of new Set(exercicios)) {
-    const v = seriesValidas(
-      (await db.set_logs.where('[profile_id+exercise_id]').equals([userId, ex]).toArray()).filter((l) => l.session_id !== sessaoAtual),
-    )
-    const ultima = v.at(-1)
-    if (ultima) r.set(ex, v.filter((l) => l.session_id === ultima.session_id).sort((a, b) => a.serie_num - b.serie_num))
-  }
-  return r
 }

@@ -4,8 +4,9 @@
  */
 import { conhecimentoDe, focoDe, podeGerarPrograma } from '../../engine/anamnese'
 import { montarMesociclo, VERSAO_MOTOR, type PropostaMesociclo, type SlotProposto } from '../../engine/builder'
-import type { Exercicio } from '../../engine/catalogo'
-import { slotsVigentes } from '../../engine/progression'
+import { faixaDe, type Exercicio } from '../../engine/catalogo'
+import { seriesValidas, slotsVigentes } from '../../engine/progression'
+import { perfilTecnica, tecnicasPossiveis } from '../../engine/tecnicas'
 import {
   db,
   enfileirarSync,
@@ -70,6 +71,9 @@ export async function gerarProposta(
     throw new Error('Faltam anamnese liberada ou academia ativa.')
   }
   const r = anamnese.respostas
+  // Fim de fase pede variar em relação à anterior. Plano refeito no meio do caminho, não: repetir
+  // o que já foi feito aproveita o histórico de peso.
+  const feitos = fase ? undefined : [...new Set(seriesValidas(await db.set_logs.where('profile_id').equals(userId).toArray()).map((l) => l.exercise_id))]
   const proposta = montarMesociclo({
     nivel: anamnese.nivel,
     objetivo: anamnese.objetivo,
@@ -81,8 +85,12 @@ export async function gerarProposta(
     constraints: anamnese.constraints,
     equipamentos: gym.equipamentos,
     catalogo,
-    anteriores: atual?.slots.map((s) => s.exercise_id),
+    anteriores: fase ? atual?.slots.map((s) => s.exercise_id) : undefined,
+    feitos,
+    cautela: perfilTecnica(anamnese).cautela,
     travados: fase?.travados,
+    evoluindo: fase?.revisao.exercicios.filter((x) => x.situacao === 'subiu').map((x) => x.exercise_id),
+    tecnicasAnteriores: atual?.slots.flatMap((s) => (s.tecnica ? [{ exercise_id: s.exercise_id, tecnica: s.tecnica }] : [])),
     variante,
   })
   const local: PropostaLocal = {
@@ -120,7 +128,10 @@ export function aplicarTrocas(p: PropostaLocal, catalogo: readonly Exercicio[]):
         const novo = p.trocas[chaveSlot(s)]
         const ex = novo ? porSlug.get(novo) : undefined
         if (!ex) return s
-        return { ...s, exercise_id: ex.slug, padrao_movimento: ex.padrao_movimento, motivo: `Trocado por você (no lugar de ${porSlug.get(s.exercise_id)?.nome_pt ?? s.exercise_id})` }
+        const [rep_min, rep_max] = s.tipo === 'aerobico' ? [s.rep_min, s.rep_max] : faixaDe(ex.slug, s.rep_min, s.rep_max)
+        // A variação já foi escolhida para a pessoa; aqui só se confere se cabe no exercício novo.
+        const tecnica = s.tecnica && tecnicasPossiveis(ex, { nivel: 'avancado', cautela: false }).includes(s.tecnica) ? s.tecnica : null
+        return { ...s, exercise_id: ex.slug, padrao_movimento: ex.padrao_movimento, rep_min, rep_max, tecnica, motivo: `Trocado por você (no lugar de ${porSlug.get(s.exercise_id)?.nome_pt ?? s.exercise_id})` }
       }),
     })),
   }
@@ -194,6 +205,7 @@ export async function aprovarProposta(userId: string, catalogo: readonly Exercic
       rep_max: s.rep_max,
       rir_semana: proposta.rir_semana,
       substituiu_slot_id: null,
+      tecnica: s.tecnica ?? null,
       motivo: s.motivo,
       created_at: t,
     })),

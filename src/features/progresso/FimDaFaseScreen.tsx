@@ -126,8 +126,10 @@ export function FimDaFaseScreen({ userId, onVoltar, onIr }: Props) {
       <section className="rounded-2xl border border-neutral-800 p-4 text-sm text-neutral-300">
         <p className="font-semibold text-neutral-100">O que muda na próxima fase</p>
         <ul className="mt-2 flex list-disc flex-col gap-1 pl-5">
-          {enfase.length > 0 && <li>Foco em {enfase.map(rotuloMusculo).join(' e ')}.</li>}
+          {enfase.length > 0 && <li>Mais atenção a: {enfase.map(rotuloMusculo).join(', ')}.</li>}
+          {d.exercicios.some((x) => x.situacao === 'subiu') && <li>Os exercícios principais em que você está evoluindo continuam, para o peso seguir subindo.</li>}
           {d.exercicios_travados.length > 0 && <li>Os exercícios que travaram são trocados quando houver opção na sua academia.</li>}
+          <li>Os exercícios menores e o jeito de fazer a última série podem mudar, para variar.</li>
           <li>Você vê a proposta inteira e pode trocar qualquer exercício antes de começar.</li>
         </ul>
       </section>

@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import type { Exercicio } from '../../engine/catalogo'
+import type { Tecnica } from '../../engine/tecnicas'
+import { Variacao } from '../sessao/Variacao'
 import { nivelEsforco, textoEsforco, textoPrescricao } from './rotulos'
 
 /** Faixa com o esforço de cada semana, em palavras. */
@@ -42,6 +44,7 @@ export interface ItemTreino {
   rep_min: number
   rep_max: number
   minutos?: number | null
+  tecnica?: Tecnica | null
   motivo: string
 }
 
@@ -95,6 +98,11 @@ export function DiaTreino({ titulo, minutos, itens, porSlug, onAbrir, trocar, de
                   </button>
                 )}
               </div>
+              {s.tecnica && (
+                <div className="mt-2">
+                  <Variacao tecnica={s.tecnica} rotulo="Última série, da semana 2 em diante" />
+                </div>
+              )}
               {trocar && trocando === s.chave && <div className="mt-2">{trocar(s, () => setTrocando(null))}</div>}
             </li>
           )

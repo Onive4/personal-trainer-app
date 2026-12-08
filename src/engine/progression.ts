@@ -4,6 +4,7 @@
  *
  * A dupla progressão (quando subir o peso) e os gatilhos de platô são do M5.
  */
+import type { Tecnica } from './tecnicas'
 
 export type TipoCarga = 'kg' | 'placas' | 'peso_corporal' | 'elastico' | 'tempo'
 
@@ -24,6 +25,8 @@ export interface SerieBase {
   substitui_id: string | null
   anulada: boolean
   created_at: string
+  /** Série feita com variação (tecnicas.ts). Registros antigos: ausente = série normal. */
+  tecnica?: Tecnica | null
 }
 
 /**
@@ -35,6 +38,12 @@ export function seriesValidas<T extends SerieBase>(logs: readonly T[]): T[] {
   return logs
     .filter((l) => !substituidas.has(l.id) && !l.anulada)
     .sort((a, b) => a.created_at.localeCompare(b.created_at))
+}
+
+/** Sem as séries com variação, que mudam o peso ou as repetições de propósito. Se só houver delas, ficam todas. */
+export function seriesNormais<T extends { tecnica?: Tecnica | null }>(series: readonly T[]): T[] {
+  const normais = series.filter((s) => !s.tecnica)
+  return normais.length ? normais : [...series]
 }
 
 /** Epley ajustado pelo esforço (seção 7): carga × (1 + (reps + sobra) / 30). */
@@ -230,20 +239,25 @@ export function proximaCarga(p: {
   series_alvo: number
   regiao: Regiao
   equipamento: string
+  /** Prancha e parecidos: conta segundos e avança de 5 em 5. */
+  segundos?: boolean
   historico: readonly TreinoDoExercicio[]
 }): SugestaoProgressao | null {
+  const nome = p.segundos ? 'segundos' : 'repetições'
   const normais = p.historico.filter((t) => !t.leve && t.series.length > 0)
   const ult = normais.at(-1)
   if (!ult) return null
   const tipo = ult.series.at(-1)!.tipo_carga
   if (tipo === 'tempo') return null
-  const series = ult.series.filter((s) => s.tipo_carga === tipo)
+  // A série com variação não decide o peso: sai da conta e do número de séries esperado.
+  const series = seriesNormais(ult.series.filter((s) => s.tipo_carga === tipo))
+  const seriesAlvo = Math.max(1, p.series_alvo - (ult.series.length - seriesNormais(ult.series).length))
   const comPeso = tipo === 'kg' || tipo === 'placas'
   const pesoDe = (s: SerieBase) => (tipo === 'kg' ? (s.carga ?? 0) : (s.placas ?? 0))
   const peso = comPeso ? Math.max(...series.map(pesoDe)) : 0
   const trabalho = comPeso ? series.filter((s) => pesoDe(s) === peso) : series
   const reps = trabalho.map((s) => s.reps ?? 0)
-  const noTopo = trabalho.length >= p.series_alvo && reps.every((r) => r >= p.rep_max)
+  const noTopo = trabalho.length >= seriesAlvo && reps.every((r) => r >= p.rep_max)
   const abaixo = reps.some((r) => r < p.rep_min)
   const base = { tipo_carga: tipo, carga: tipo === 'kg' ? peso : null, placas: tipo === 'placas' ? peso : null }
   const com = (novo: number) => ({ carga: tipo === 'kg' ? novo : null, placas: tipo === 'placas' ? novo : null })
@@ -255,7 +269,9 @@ export function proximaCarga(p: {
         acao: 'dificultar',
         reps: p.rep_max,
         titulo: 'Hoje: deixe mais difícil',
-        motivo: `Você fez ${p.rep_max} repetições em todas as séries. Faça o movimento mais devagar ou acrescente uma série.`,
+        motivo: p.segundos
+          ? `Você segurou ${p.rep_max} segundos em todas as séries. Acrescente uma série ou fique mais tempo.`
+          : `Você fez ${p.rep_max} repetições em todas as séries. Faça o movimento mais devagar ou acrescente uma série.`,
       }
     }
     const inc = incremento(tipo, peso, p.regiao, p.equipamento)
@@ -267,7 +283,7 @@ export function proximaCarga(p: {
       acao: 'subir',
       reps: p.rep_min,
       titulo: `Hoje: ${unidade(tipo, peso + inc)} (+${unidade(tipo, inc)})`,
-      motivo: `Da última vez você fez ${feitas} repetições com ${unidade(tipo, peso)} em todas as séries, ${menor > p.rep_max ? 'acima do' : 'o'} máximo da faixa de ${p.rep_min} a ${p.rep_max}. Suba o peso e comece pelas ${p.rep_min}.`,
+      motivo: `Da última vez você fez ${feitas} ${nome} com ${unidade(tipo, peso)} em todas as séries, ${menor > p.rep_max ? 'acima do' : 'o'} máximo da faixa de ${p.rep_min} a ${p.rep_max}. Suba o peso e comece pelas ${p.rep_min}.`,
     }
   }
   if (noTopo) {
@@ -276,14 +292,14 @@ export function proximaCarga(p: {
       acao: 'manter',
       reps: p.rep_max,
       titulo: comPeso ? `Hoje: mantenha ${unidade(tipo, peso)}` : 'Hoje: repita',
-      motivo: `Você chegou a ${p.rep_max} repetições, mas achou pesado. Repita o mesmo peso mais uma vez antes de subir.`,
+      motivo: `Você chegou a ${p.rep_max} ${nome}, mas achou pesado. Repita ${comPeso ? 'o mesmo peso ' : ''}mais uma vez antes de subir.`,
     }
   }
   if (abaixo) {
     const anterior = normais.at(-2)
     const anteriorAbaixo =
       !!anterior &&
-      anterior.series
+      seriesNormais(anterior.series)
         .filter((s) => s.tipo_carga === tipo && (!comPeso || pesoDe(s) === peso))
         .some((s) => (s.reps ?? 0) < p.rep_min)
     if (anteriorAbaixo && comPeso) {
@@ -303,16 +319,24 @@ export function proximaCarga(p: {
       acao: 'manter',
       reps: p.rep_min,
       titulo: comPeso ? `Hoje: mantenha ${unidade(tipo, peso)}` : 'Hoje: repita',
-      motivo: `Da última vez ficou abaixo de ${p.rep_min} repetições. Mantenha e tente chegar a ${p.rep_min} em todas as séries.`,
+      motivo: comPeso
+        ? `Da última vez ficou abaixo de ${p.rep_min} ${nome}. Mantenha e tente chegar a ${p.rep_min} em todas as séries.`
+        : `Da última vez ficou abaixo de ${p.rep_min} ${nome}. Tente chegar a ${p.rep_min} em todas as séries.`,
     }
   }
-  const alvo = Math.min(p.rep_max, Math.min(...reps) + 1)
+  const alvo = Math.min(p.rep_max, Math.min(...reps) + (p.segundos ? 5 : 1))
   return {
     ...base,
     acao: 'mais_reps',
     reps: alvo,
-    titulo: comPeso ? `Hoje: ${unidade(tipo, peso)}, tente ${alvo} repetições` : `Hoje: tente ${alvo} repetições`,
-    motivo: `Você está dentro da faixa de ${p.rep_min} a ${p.rep_max}. Faça uma repetição a mais em cada série; ao chegar a ${p.rep_max} em todas, o peso sobe.`,
+    titulo: comPeso ? `Hoje: ${unidade(tipo, peso)}, tente ${alvo} ${nome}` : `Hoje: tente ${alvo} ${nome}`,
+    motivo: `Você está dentro da faixa de ${p.rep_min} a ${p.rep_max}. ${
+      p.segundos
+        ? 'Segure 5 segundos a mais em cada série.'
+        : comPeso
+          ? `Faça uma repetição a mais em cada série; ao chegar a ${p.rep_max} em todas, o peso sobe.`
+          : 'Faça uma repetição a mais em cada série.'
+    }`,
   }
 }
 
@@ -337,14 +361,15 @@ export function sugestaoSerie(p: {
   /** Sugestão da dupla progressão para hoje: vale para todas as séries (fora da semana leve). */
   progressao?: SugestaoProgressao | null
 }): Sugestao {
-  const anterior = p.feitasHoje.at(-1)
+  const anterior = seriesNormais(p.feitasHoje).at(-1)
   if (anterior) {
     return { carga: anterior.carga, placas: anterior.placas, reps: anterior.reps ?? p.repMin, minutos: anterior.minutos ?? p.minutosAlvo }
   }
   if (p.progressao && !p.semanaLeve) {
     return { carga: p.progressao.carga, placas: p.progressao.placas, reps: p.progressao.reps, minutos: p.minutosAlvo }
   }
-  const base = p.ultimaVez.find((s) => s.serie_num === p.serieNum) ?? p.ultimaVez.at(-1)
+  const ultimas = seriesNormais(p.ultimaVez)
+  const base = ultimas.find((s) => s.serie_num === p.serieNum) ?? ultimas.at(-1)
   if (base) {
     const f = p.semanaLeve ? 0.7 : 1
     return {

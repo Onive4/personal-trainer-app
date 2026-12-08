@@ -4,7 +4,9 @@
  * de cada escolha. Mesma entrada → mesma saída.
  */
 import type { Conhecimento, Constraint, Foco, Nivel, Objetivo } from './anamnese'
-import { conflitos, disponivelNa, nivelCompativel, type Exercicio } from './catalogo'
+import { conflitos, disponivelNa, faixaDe, nivelCompativel, type Exercicio } from './catalogo'
+import { regiaoDe } from './progression'
+import { distribuirTecnicas, type Tecnica, type TecnicaUsada } from './tecnicas'
 import {
   FAIXA_VOLUME,
   GRUPOS,
@@ -22,9 +24,10 @@ import {
 
 /**
  * Sobe quando a montagem muda de um jeito que a pessoa deveria ver: uma proposta guardada
- * no aparelho com versão menor é refeita ao abrir. 2 = foco e familiaridade dos exercícios.
+ * no aparelho com versão menor é refeita ao abrir. 2 = foco e familiaridade dos exercícios;
+ * 3 = dias por músculos que trabalham juntos e variações de série.
  */
-export const VERSAO_MOTOR = 2
+export const VERSAO_MOTOR = 3
 
 export type TipoSlot = 'composto' | 'acessorio'
 
@@ -36,7 +39,18 @@ interface Molde {
 const C = (padrao: string, musculo?: string): Molde => ({ padrao, musculo, tipo: 'composto' })
 const A = (padrao: string | null, musculo: string): Molde => ({ padrao, musculo, tipo: 'acessorio' })
 
-const DIA: Record<string, { nome: string; moldes: Molde[] }> = {
+interface Dia {
+  nome: string
+  moldes: Molde[]
+}
+
+/**
+ * Cada dia junta músculos que trabalham nos mesmos movimentos: o tríceps ajuda em todo
+ * supino, o bíceps em toda remada e puxada. Assim ele é treinado junto e descansa junto.
+ * Corpo inteiro só com 2 dias por semana; "Parte de cima" misturada, só no foco em pernas
+ * com 3 dias, em que sobra um dia para ela.
+ */
+const DIA: Record<string, Dia> = {
   fbA: {
     nome: 'Corpo inteiro A',
     moldes: [C('agachamento'), C('empurrar_horizontal'), C('puxar_vertical'), C('dobradica_quadril'), A('isolamento', 'ombros'), A('isolamento', 'biceps'), A('anti_extensao', 'abdomen')],
@@ -45,37 +59,41 @@ const DIA: Record<string, { nome: string; moldes: Molde[] }> = {
     nome: 'Corpo inteiro B',
     moldes: [C('dobradica_quadril'), C('empurrar_vertical'), C('puxar_horizontal'), C('unilateral_perna'), A('isolamento', 'triceps'), A('isolamento', 'panturrilha'), A(null, 'abdomen')],
   },
-  fbC: {
-    nome: 'Corpo inteiro C',
-    moldes: [C('agachamento'), C('empurrar_horizontal'), C('puxar_horizontal'), C('unilateral_perna'), A('isolamento', 'posterior_de_coxa'), A('isolamento', 'ombros'), A(null, 'abdomen')],
-  },
-  supA: {
-    nome: 'Parte de cima A',
-    moldes: [C('empurrar_horizontal'), C('puxar_vertical'), C('empurrar_vertical'), C('puxar_horizontal'), A('isolamento', 'biceps'), A('isolamento', 'triceps')],
-  },
-  infA: {
-    nome: 'Pernas e glúteos A',
-    moldes: [C('agachamento'), C('dobradica_quadril'), C('unilateral_perna'), A('isolamento', 'posterior_de_coxa'), A('isolamento', 'panturrilha'), A('anti_extensao', 'abdomen')],
-  },
-  supB: {
-    nome: 'Parte de cima B',
-    moldes: [C('puxar_horizontal'), C('empurrar_horizontal'), C('puxar_vertical'), A('isolamento', 'ombros'), A('isolamento', 'peito'), A('isolamento', 'biceps'), A('isolamento', 'triceps')],
-  },
-  infB: {
-    nome: 'Pernas e glúteos B',
-    moldes: [C('dobradica_quadril'), C('agachamento'), C('unilateral_perna'), A('isolamento', 'quadriceps'), A('isolamento', 'panturrilha'), A(null, 'abdomen')],
+  peitoTriceps: {
+    nome: 'Peito e tríceps',
+    moldes: [C('empurrar_horizontal', 'peito'), C('empurrar_horizontal', 'peito'), A('isolamento', 'peito'), A('isolamento', 'triceps'), A('isolamento', 'triceps')],
   },
   empurrar: {
     nome: 'Peito, ombros e tríceps',
-    moldes: [C('empurrar_horizontal'), C('empurrar_vertical'), C('empurrar_horizontal'), A('isolamento', 'peito'), A('isolamento', 'ombros'), A('isolamento', 'triceps')],
+    moldes: [C('empurrar_horizontal', 'peito'), C('empurrar_vertical'), C('empurrar_horizontal', 'peito'), A('isolamento', 'ombros'), A('isolamento', 'triceps')],
   },
-  puxar: {
+  ombrosPeito: {
+    nome: 'Ombros, peito e tríceps',
+    moldes: [C('empurrar_vertical'), C('empurrar_horizontal', 'peito'), A('isolamento', 'ombros'), A('isolamento', 'peito'), A('isolamento', 'triceps')],
+  },
+  costasBiceps: {
     nome: 'Costas e bíceps',
-    moldes: [C('puxar_vertical'), C('puxar_horizontal'), C('puxar_horizontal'), A('isolamento', 'ombros'), A('isolamento', 'biceps'), A(null, 'abdomen')],
+    moldes: [C('puxar_vertical'), C('puxar_horizontal'), C('puxar_horizontal'), A('isolamento', 'biceps'), A('isolamento', 'biceps')],
+  },
+  costasBicepsB: {
+    nome: 'Costas e bíceps',
+    moldes: [C('puxar_horizontal'), C('puxar_vertical'), A('isolamento', 'biceps'), A('isolamento', 'biceps'), A(null, 'abdomen')],
+  },
+  costasOmbros: {
+    nome: 'Costas e ombros',
+    moldes: [C('puxar_vertical'), C('puxar_horizontal'), C('empurrar_vertical'), A('isolamento', 'ombros'), A(null, 'abdomen')],
   },
   pernas: {
-    nome: 'Pernas e glúteos',
+    nome: 'Pernas completas',
     moldes: [C('agachamento'), C('dobradica_quadril'), C('unilateral_perna'), A('isolamento', 'quadriceps'), A('isolamento', 'posterior_de_coxa'), A('isolamento', 'panturrilha'), A('anti_extensao', 'abdomen')],
+  },
+  quadGluteos: {
+    nome: 'Quadríceps e glúteos',
+    moldes: [C('agachamento'), C('unilateral_perna'), C('dobradica_quadril', 'gluteos'), A('isolamento', 'quadriceps'), A('isolamento', 'panturrilha'), A('anti_extensao', 'abdomen')],
+  },
+  posteriorGluteos: {
+    nome: 'Posterior de coxa e glúteos',
+    moldes: [C('dobradica_quadril', 'posterior_de_coxa'), C('agachamento'), A('isolamento', 'posterior_de_coxa'), A('isolamento', 'gluteos'), A('isolamento', 'abdutores'), A('isolamento', 'panturrilha')],
   },
 }
 
@@ -83,7 +101,7 @@ const DIA: Record<string, { nome: string; moldes: Molde[] }> = {
  * Dias do foco em pernas e glúteos: glúteo com exercício próprio (elevação de quadril,
  * abdutora, glúteo na polia) e não só como coadjuvante do agachamento.
  */
-const DIA_INFERIOR: Record<string, { nome: string; moldes: Molde[] }> = {
+const DIA_INFERIOR: Record<string, Dia> = {
   fbGA: {
     nome: 'Corpo inteiro A',
     moldes: [C('agachamento'), C('puxar_vertical'), C('empurrar_horizontal'), A('isolamento', 'gluteos'), A('isolamento', 'abdutores'), A('anti_extensao', 'abdomen')],
@@ -108,42 +126,51 @@ const DIA_INFERIOR: Record<string, { nome: string; moldes: Molde[] }> = {
     nome: 'Parte de cima',
     moldes: [C('puxar_vertical'), C('empurrar_horizontal'), C('puxar_horizontal'), C('empurrar_vertical'), A('isolamento', 'ombros'), A('isolamento', 'biceps')],
   },
-  supL1: {
-    nome: 'Parte de cima A',
-    moldes: [C('puxar_vertical'), C('empurrar_horizontal'), C('puxar_horizontal'), A('isolamento', 'ombros'), A('isolamento', 'biceps')],
-  },
-  supL2: {
-    nome: 'Parte de cima B',
-    moldes: [C('puxar_horizontal'), C('empurrar_vertical'), C('puxar_vertical'), A('isolamento', 'peito'), A('isolamento', 'triceps')],
-  },
 }
 Object.assign(DIA, DIA_INFERIOR)
 
 type Divisao = Record<number, { nome: string; dias: string[] }>
 
-/** Divisão por dias disponíveis e foco (tabela 6.2). */
+/**
+ * Divisão por dias disponíveis e foco (tabela 6.2). Dois dias seguidos nunca pedem os mesmos
+ * músculos, e o músculo do foco aparece em dois dias sempre que cabe.
+ */
 const DIVISAO: Record<Foco, Divisao> = {
   equilibrado: {
     2: { nome: 'Corpo inteiro, 2 treinos alternados', dias: ['fbA', 'fbB'] },
-    3: { nome: 'Corpo inteiro, 3 treinos alternados', dias: ['fbA', 'fbB', 'fbC'] },
-    4: { nome: 'Parte de cima e pernas, alternando', dias: ['supA', 'infA', 'supB', 'infB'] },
-    5: { nome: 'Parte de cima e pernas, alternando, mais um corpo inteiro', dias: ['supA', 'infA', 'supB', 'infB', 'fbA'] },
-    6: { nome: 'Parte de cima e pernas, alternando, mais dois corpo inteiro', dias: ['supA', 'infA', 'supB', 'infB', 'fbA', 'fbB'] },
+    3: { nome: 'Três treinos: empurrar, pernas e puxar', dias: ['empurrar', 'pernas', 'costasBiceps'] },
+    4: { nome: 'Dois treinos de pernas, um de costas e um de peito', dias: ['quadGluteos', 'costasBiceps', 'posteriorGluteos', 'empurrar'] },
+    5: { nome: 'Dois treinos de pernas e três de parte de cima, cada um com seus músculos', dias: ['quadGluteos', 'costasBiceps', 'peitoTriceps', 'posteriorGluteos', 'costasOmbros'] },
+    6: { nome: 'Peito, costas e pernas, duas vezes', dias: ['peitoTriceps', 'costasBiceps', 'quadGluteos', 'ombrosPeito', 'costasBicepsB', 'posteriorGluteos'] },
   },
   inferior: {
     2: { nome: 'Corpo inteiro com mais pernas e glúteos, 2 treinos alternados', dias: ['fbGA', 'fbGB'] },
     3: { nome: 'Dois treinos de pernas e glúteos e um de parte de cima', dias: ['infQ', 'supU', 'infG'] },
-    4: { nome: 'Pernas e glúteos alternando com parte de cima', dias: ['infQ', 'supL1', 'infG', 'supL2'] },
-    5: { nome: 'Três treinos de pernas e glúteos e dois de parte de cima', dias: ['infQ', 'supL1', 'infG', 'supL2', 'infC'] },
-    6: { nome: 'Três treinos de pernas e glúteos, dois de parte de cima e um de corpo inteiro', dias: ['infQ', 'supL1', 'infG', 'supL2', 'infC', 'fbGA'] },
+    4: { nome: 'Dois treinos de pernas e glúteos, um de costas e um de peito', dias: ['infQ', 'costasBiceps', 'infG', 'empurrar'] },
+    5: { nome: 'Três treinos de pernas e glúteos, um de costas e um de peito', dias: ['infQ', 'costasBiceps', 'infG', 'empurrar', 'infC'] },
+    6: { nome: 'Três treinos de pernas e glúteos e três de parte de cima', dias: ['infQ', 'costasBiceps', 'infG', 'empurrar', 'infC', 'costasOmbros'] },
   },
   superior: {
     2: { nome: 'Corpo inteiro, 2 treinos alternados', dias: ['fbA', 'fbB'] },
-    3: { nome: 'Dois treinos de parte de cima e um de pernas', dias: ['supA', 'infA', 'supB'] },
-    4: { nome: 'Parte de cima e pernas, alternando', dias: ['supA', 'infA', 'supB', 'infB'] },
-    5: { nome: 'Três treinos de parte de cima e dois de pernas', dias: ['empurrar', 'puxar', 'infA', 'supA', 'infB'] },
-    6: { nome: 'Peito, costas e pernas, duas vezes', dias: ['empurrar', 'puxar', 'pernas', 'empurrar', 'puxar', 'pernas'] },
+    3: { nome: 'Três treinos: empurrar, pernas e puxar', dias: ['empurrar', 'pernas', 'costasBiceps'] },
+    4: { nome: 'Três treinos de parte de cima, cada um com seus músculos, e um de pernas', dias: ['peitoTriceps', 'costasBiceps', 'pernas', 'ombrosPeito'] },
+    5: { nome: 'Peito e costas duas vezes e um treino de pernas', dias: ['peitoTriceps', 'costasBiceps', 'pernas', 'ombrosPeito', 'costasBicepsB'] },
+    6: { nome: 'Peito, costas e pernas, duas vezes', dias: ['peitoTriceps', 'costasBiceps', 'quadGluteos', 'ombrosPeito', 'costasBicepsB', 'posteriorGluteos'] },
   },
+}
+
+/** Músculos de perna que a pessoa escolheu, com o acessório de cada um. */
+const COMPLEMENTO_PERNA = ['quadriceps', 'gluteos', 'posterior_de_coxa'] as const
+
+/** Nomes repetidos na semana ganham A e B. */
+function nomesDosDias(nomes: string[]): string[] {
+  const vistos = new Map<string, number>()
+  return nomes.map((n) => {
+    if (nomes.filter((x) => x === n).length < 2) return n
+    const k = vistos.get(n) ?? 0
+    vistos.set(n, k + 1)
+    return `${n} ${'ABC'[k]}`
+  })
 }
 
 /** Faixas de repetição e RIR por objetivo (tabela 6.3). RIR desce do primeiro ao segundo valor. */
@@ -210,6 +237,14 @@ export interface EntradaPrograma {
   anteriores?: readonly string[]
   /** Exercícios que pararam de evoluir na fase anterior: o motor evita repetir. */
   travados?: readonly string[]
+  /** Exercícios que a pessoa já fez: preferidos quando o plano muda no meio do caminho, para aproveitar o histórico de peso. */
+  feitos?: readonly string[]
+  /** Exercícios em que a força subiu na fase anterior: os principais continuam, para o peso seguir subindo. */
+  evoluindo?: readonly string[]
+  /** Variações de série do plano anterior: o novo alterna. */
+  tecnicasAnteriores?: readonly TecnicaUsada[]
+  /** Sinal de alerta no questionário (mesmo liberado): só as variações de série mais leves. */
+  cautela?: boolean
   /** 0 = melhor proposta; cada "outra proposta" soma 1. */
   variante?: number
 }
@@ -225,6 +260,8 @@ export interface SlotProposto {
   series_alvo: number
   rep_min: number
   rep_max: number
+  /** Variação da última série (tecnicas.ts). Ausente = série normal. */
+  tecnica?: Tecnica | null
   motivo: string
 }
 
@@ -287,6 +324,12 @@ function escolher(
   const k = e.conhecimento
   const anteriores = new Set(e.anteriores ?? [])
   const travados = new Set(e.travados ?? [])
+  const feitos = new Set(e.feitos ?? [])
+  // Trocar tudo a cada fase zera a sequência de pesos. O exercício principal que está dando certo
+  // fica; a novidade vem dos menores e do que travou.
+  const evoluindo = new Set(molde.tipo === 'composto' ? (e.evoluindo ?? []) : [])
+  // "Outra opção" quer ver coisas diferentes: já ter feito pesa menos.
+  const pontosFeito = e.variante ? 1 : 4
   // Quem ainda não conhece os aparelhos: exercícios básicos, máquinas e cabos, e repetir o mesmo
   // exercício na semana (aprende mais rápido). Quem conhece bem: peso livre e variedade.
   // Na academia, peso do corpo perde para halteres e máquinas (exceto no abdômen).
@@ -299,6 +342,7 @@ function escolher(
     (k === 'bem' ? (LIVRE.test(x.equipamento) ? 1 : 0) : ESTAVEL.test(x.equipamento) ? (k === 'nenhum' ? 4 : 1) : 0) +
     (SEM_CARGA.test(x.equipamento) && x.musculo_primario !== 'abdomen' ? -5 : 0) +
     (anteriores.size > 0 && !anteriores.has(x.slug) && k !== 'nenhum' ? 1 : 0) +
+    (feitos.has(x.slug) || evoluindo.has(x.slug) ? pontosFeito : 0) +
     (travados.has(x.slug) ? -6 : 0)
 
   const ordenados = candidatos
@@ -326,8 +370,27 @@ function escolher(
   if (travados.size > 0 && !travados.has(x.slug) && candidatos.some((c) => travados.has(c.slug)))
     partes.push('no lugar de um exercício que parou de evoluir')
   else if (anteriores.size > 0 && !anteriores.has(x.slug) && k !== 'nenhum') partes.push('diferente da fase anterior')
+  if (evoluindo.has(x.slug)) partes.push('continua da fase anterior, porque você está evoluindo nele')
+  if (feitos.has(x.slug)) partes.push('você já fez, então o app lembra o seu peso')
   if (usadosNaSemana.has(x.slug)) partes.push(k === 'nenhum' ? 'repetido na semana para você pegar o jeito' : 'repetido na semana por falta de outra opção')
   return { exercicio: x, motivo: partes.join('; ') }
+}
+
+/**
+ * Moldes e nome de cada dia. Com foco na parte de cima e um só dia de pernas, o músculo de perna
+ * que a pessoa escolheu ganha um exercício no segundo dia de costas, longe do dia de pernas.
+ */
+function diasDaSemana(foco: Foco, chaves: readonly string[], prioritarios: readonly string[]): { moldes: Molde[][]; nomes: string[] } {
+  const extra = prioritarios.map((p) => COMPLEMENTO_PERNA.find((m) => m === p)).find(Boolean)
+  const alvo = foco === 'superior' && extra && chaves.includes('pernas') ? chaves.indexOf('costasBicepsB') : -1
+  const nomes = nomesDosDias(chaves.map((c) => DIA[c]!.nome))
+  return {
+    moldes: chaves.map((c, d) => {
+      const base = DIA[c]!.moldes
+      return d === alvo ? [...base.slice(0, -1), A('isolamento', extra!), ...base.slice(-1)] : base
+    }),
+    nomes: nomes.map((n, d) => (d === alvo ? `${n} + ${NOME_GRUPO[extra!]}` : n)),
+  }
 }
 
 export function montarMesociclo(e: EntradaPrograma): PropostaMesociclo {
@@ -361,8 +424,9 @@ export function montarMesociclo(e: EntradaPrograma): PropostaMesociclo {
   const usados = new Set<string>()
   const noDia: Set<string>[] = []
   const padroesSemOpcao = new Set<string>()
-  const dias: SlotInterno[][] = divisao.dias.map((chave, d) =>
-    DIA[chave]!.moldes.flatMap((molde, i): SlotInterno[] => {
+  const { moldes, nomes } = diasDaSemana(foco, divisao.dias, e.musculos_prioritarios)
+  const dias: SlotInterno[][] = moldes.map((doDia, d) =>
+    doDia.flatMap((molde, i): SlotInterno[] => {
       const r = escolher(molde, elegiveis, e, usados, noDia[d] ??= new Set())
       if (!r) {
         padroesSemOpcao.add(molde.musculo && molde.tipo === 'acessorio' ? `${molde.musculo}` : molde.padrao!)
@@ -370,7 +434,7 @@ export function montarMesociclo(e: EntradaPrograma): PropostaMesociclo {
       }
       usados.add(r.exercicio.slug)
       noDia[d]!.add(r.exercicio.slug)
-      const [rep_min, rep_max] = prescricao[molde.tipo]
+      const [rep_min, rep_max] = faixaDe(r.exercicio.slug, ...prescricao[molde.tipo])
       return [
         {
           dia: d + 1,
@@ -403,11 +467,13 @@ export function montarMesociclo(e: EntradaPrograma): PropostaMesociclo {
   const passouDoTeto = (antes: Record<Grupo, number>, depois: Record<Grupo, number>) =>
     GRUPOS.some((g) => depois[g] > antes[g] && depois[g] > metaDe.get(g)!.max)
 
-  // 2. Prioritário sem exercício próprio na semana ganha um acessório no dia com mais folga.
+  // 2. Prioritário sem exercício próprio na semana ganha um acessório num dia da mesma metade do
+  // corpo (glúteo não entra no dia de peito); entre eles, no que tiver mais folga.
   for (const meta of metas.filter((m) => m.prioritario)) {
     if (todos().some((s) => s.grupo === meta.grupo)) continue
     const musculos = meta.grupo === 'costas' ? ['dorsais', 'dorsal_medio'] : [meta.grupo]
-    const dia = [...dias].sort((a, b) => seriesDia(a) - seriesDia(b))[0]!
+    const daRegiao = (d: SlotInterno[]) => Number(d.some((s) => regiaoDe(s.exercicio.musculo_primario) === regiaoDe(musculos[0]!) && s.grupo !== 'abdomen'))
+    const dia = [...dias].sort((a, b) => daRegiao(b) - daRegiao(a) || seriesDia(a) - seriesDia(b))[0]!
     for (const musculo of musculos) {
       const r = escolher(A(null, musculo), elegiveis, e, usados, new Set(dia.map((x) => x.exercise_id)))
       if (!r) continue
@@ -642,6 +708,13 @@ export function montarMesociclo(e: EntradaPrograma): PropostaMesociclo {
     )
   }
 
+  // 8. Variações de série, depois que exercícios e séries estão decididos.
+  const tecnicas = distribuirTecnicas(
+    dias.map((d) => d.map((s) => ({ exercicio: s.exercicio, acessorio: s.tipo === 'acessorio', series: s.series_alvo }))),
+    { nivel: nivelEscolha, cautela: !!e.cautela || e.constraints.length > 0 },
+    (e.tecnicasAnteriores ?? []).map((t) => ({ ...t, musculo: e.catalogo.find((x) => x.slug === t.exercise_id)?.musculo_primario })),
+  )
+
   const semanas_acumulo = SEMANAS_ACUMULO[e.nivel]
   const faixa = FAIXA_VOLUME[e.nivel]
   /** Faixa de manutenção dos grupos fora do foco (ver metasDeVolume). */
@@ -679,6 +752,12 @@ export function montarMesociclo(e: EntradaPrograma): PropostaMesociclo {
     ...(abaixo.length && sobraTempo
       ? [`${listar(abaixo.map((m) => NOME_GRUPO[m.grupo]))} ${abaixo.length > 1 ? "ficaram" : "ficou"} um pouco abaixo do ideal: mais séries sobrecarregariam músculos que já trabalham junto.`]
       : []),
+    ...(divisao.dias.length > 2
+      ? ['Cada dia junta músculos que trabalham nos mesmos movimentos: o tríceps ajuda no supino e o bíceps ajuda na remada. Eles treinam no mesmo dia e descansam juntos nos outros.']
+      : []),
+    ...(tecnicas.some((d) => d.some(Boolean))
+      ? ['Da segunda semana em diante, a última série de alguns exercícios é feita de um jeito diferente, para variar. O treino explica como fazer, e você pode fazer a série normal se preferir.']
+      : []),
     `A fase dura ${semanas_acumulo + 1} semanas. O esforço sobe um pouco a cada semana e a última é mais leve, para o corpo se recuperar antes da próxima fase.`,
   ]
 
@@ -686,8 +765,8 @@ export function montarMesociclo(e: EntradaPrograma): PropostaMesociclo {
     divisao: divisao.nome,
     dias: dias.map((slots, i) => ({
       dia: i + 1,
-      nome: DIA[divisao.dias[i]!]!.nome,
-      slots: [...slots.map(({ exercicio: _x, grupo: _g, ...s }) => ({ ...s, dia: i + 1 })), aerobicoPorDia[i]!],
+      nome: nomes[i]!,
+      slots: [...slots.map(({ exercicio: _x, grupo: _g, ...s }, k) => ({ ...s, dia: i + 1, tecnica: tecnicas[i]![k] })), aerobicoPorDia[i]!],
       minutos_estimados: Math.round(MINUTOS_AQUECIMENTO + seriesDia(slots) * MINUTOS_POR_SERIE + aerobicoPorDia[i]!.minutos!),
     })),
     semanas_acumulo,

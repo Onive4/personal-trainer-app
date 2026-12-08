@@ -20,6 +20,11 @@ export function diaHora(iso: string): string {
   return `${f({ day: '2-digit', month: '2-digit' })} às ${f({ hour: '2-digit', minute: '2-digit' })}`
 }
 
+/** ISO completo → "seg., 07/12". */
+export function diaCurto(iso: string): string {
+  return new Intl.DateTimeFormat('pt-BR', { timeZone: FUSO, weekday: 'short', day: '2-digit', month: '2-digit' }).format(new Date(iso))
+}
+
 /** Número em pt-BR com até `casas` decimais. */
 export function num(n: number, casas = 1): string {
   return n.toLocaleString('pt-BR', { maximumFractionDigits: casas })

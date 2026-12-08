@@ -35,8 +35,8 @@ const series = (p: ReturnType<typeof montarMesociclo>, prefixo: string) =>
 describe('cenário 1 — iniciante, hipertrofia, 3 dias, sem restrição', () => {
   const p = montarMesociclo(entrada())
 
-  it('corpo inteiro A/B/C', () => {
-    expect(p.dias.map((d) => d.nome)).toEqual(['Corpo inteiro A', 'Corpo inteiro B', 'Corpo inteiro C'])
+  it('empurrar, pernas e puxar, cada dia com seus músculos', () => {
+    expect(p.dias.map((d) => d.nome)).toEqual(['Peito, ombros e tríceps', 'Pernas completas', 'Costas e bíceps'])
   })
   it('volume no piso: meta = piso e nada passa do teto', () => {
     for (const v of p.volume) {

@@ -105,7 +105,8 @@ mesocycles          id, program_id, profile_id, numero, semanas, enfase[], statu
 slots               id, mesocycle_id, profile_id, dia, ordem, exercise_id, padrao_movimento,
                     tipo (composto | acessorio), series_alvo, rep_min, rep_max,
                     rir_semana (int[]), substituiu_slot_id, motivo, created_at,
-                    tipo inclui 'aerobico', com minutos (só no aeróbico)
+                    tipo inclui 'aerobico', com minutos (só no aeróbico),
+                    tecnica (variação da última série; nulo = série normal)
 sessions            id, mesocycle_id, profile_id, dia, semana, data_prevista,
                     data_realizada, readiness (jsonb), status (em_andamento |
                     concluida | abandonada), trocas (jsonb), esforcos (jsonb:
@@ -115,11 +116,12 @@ sessions            id, mesocycle_id, profile_id, dia, semana, data_prevista,
 set_logs            id, session_id, slot_id, exercise_id, serie_num, tipo_carga
                     (kg | placas | peso_corporal | elastico | tempo), carga, placas, reps,
                     rir, minutos (só tempo), e1rm, recorde, gym_id, maquina_label,
-                    observacao, substitui_id, anulada, profile_id, created_at
+                    observacao, substitui_id, anulada, tecnica (variação feita nesta
+                    série; nulo = série normal), profile_id, created_at
 nutrition_targets   id, profile_id, data, tmb, tdee, kcal_alvo, proteina_g, gordura_g,
                     carbo_g, objetivo, peso_alvo_semana_pct, motivo
 interventions       id, profile_id, mesocycle_id, slot_id, novo_slot_id, exercise_id,
-                    gatilho (A–D), degrau (1–4), tipo, status (aceita | recusada),
+                    gatilho (A–D), degrau (0–4), tipo, status (aceita | recusada),
                     titulo, motivo, dados (jsonb), created_at — append-only
 sync_outbox         id, tabela, operacao, payload (jsonb), tentativas, status
 ```
@@ -175,6 +177,8 @@ O PAR-Q+ é material protegido por direito autoral e sua licença exige uso do q
 | Intermediário (6–24 meses) | 12–18 | 2x |
 | Avançado (> 24 meses) | 16–22 | 2x |
 
+A frequência de 2x é a referência para os músculos do foco, quando há dias suficientes. Com a divisão por músculos que trabalham juntos (6.2), alguns grupos têm um dia próprio só e recebem o resto como coadjuvantes.
+
 Músculos prioritários (os do foco e os escolhidos) entram no topo da faixa; os demais no piso. Com foco em uma metade do corpo, os grupos da outra metade ficam em manutenção: de ~2/3 do piso até o piso (intermediário: 8–12). O teto nunca é ultrapassado na montagem inicial — subir volume é uma das intervenções reservadas para quando o platô aparecer.
 
 ### 6.2 Divisão por dias disponíveis
@@ -182,10 +186,12 @@ Músculos prioritários (os do foco e os escolhidos) entram no topo da faixa; os
 | Dias | Corpo todo por igual | Pernas e glúteos | Parte de cima |
 |---|---|---|---|
 | 2 | Corpo inteiro A / B | Corpo inteiro A / B com mais perna | Corpo inteiro A / B |
-| 3 | Corpo inteiro A / B / C | Pernas / Cima / Glúteos e posterior | Cima / Pernas / Cima |
-| 4 | Cima / Pernas, duas vezes | Pernas / Cima / Glúteos e posterior / Cima | Cima / Pernas, duas vezes |
-| 5 | Cima / Pernas, duas vezes + corpo inteiro | 3 de pernas e glúteos + 2 de cima | Empurrar / Puxar / Pernas / Cima / Pernas |
-| 6 | Cima / Pernas, duas vezes + 2 corpo inteiro | 3 de pernas e glúteos + 2 de cima + 1 corpo inteiro | Empurrar / Puxar / Pernas, duas vezes |
+| 3 | Peito, ombros e tríceps / Pernas completas / Costas e bíceps | Quadríceps e glúteos / Parte de cima / Glúteos e posterior | Igual ao corpo todo |
+| 4 | Quadríceps e glúteos / Costas e bíceps / Posterior e glúteos / Peito, ombros e tríceps | Quadríceps e glúteos / Costas e bíceps / Glúteos e posterior / Peito, ombros e tríceps | Peito e tríceps / Costas e bíceps / Pernas completas / Ombros, peito e tríceps |
+| 5 | Quadríceps e glúteos / Costas e bíceps / Peito e tríceps / Posterior e glúteos / Costas e ombros | Os 4 acima + Pernas e glúteos | Os 4 acima + Costas e bíceps |
+| 6 | Peito e tríceps / Costas e bíceps / Quadríceps e glúteos / Ombros, peito e tríceps / Costas e bíceps / Posterior e glúteos | Os 5 acima + Costas e ombros | Igual ao corpo todo |
+
+Cada dia junta músculos que trabalham nos mesmos movimentos: quem empurra (peito, ombros, tríceps) ou quem puxa (costas, bíceps). Há duas exceções: "Costas e ombros", que dá aos ombros um dia longe do peito, e o foco em pernas com 3 dias, em que sobra um dia só para toda a parte de cima. No foco em parte de cima com 5 dias, um músculo de perna escolhido em especial ganha um exercício no segundo dia de costas. Com o mesmo número de séries na semana, dividir ou treinar o corpo todo [dá resultado parecido](https://pubmed.ncbi.nlm.nih.gov/38595233/): a divisão atende à preferência dos dois. O ganho por treino diminui [depois de umas 11 séries por músculo](https://sportrxiv.org/index.php/server/preprint/view/537) (estudo preliminar), e por isso o músculo do foco aparece em dois dias sempre que cabe.
 
 Nos dias de pernas e glúteos, glúteo tem exercício próprio (elevação de quadril, abdutora, glúteo na polia), não só o trabalho indireto do agachamento.
 
@@ -207,7 +213,7 @@ Toda semana precisa cobrir: agachamento, dobradiça de quadril, empurrar horizon
 ### 6.5 Seleção de exercício por slot
 
 Filtro (eliminatório): equipamento disponível na academia ativa → nenhuma contraindicação ativa → nível compatível.
-Ordenação: padrão de movimento pedido pelo slot → exercício conhecido (básico, comum ou específico; ver "Revisão do gerador" no M5) adequado ao conhecimento declarado → variação diferente da usada no mesociclo anterior (evita repetir o mesmo estímulo bloco após bloco).
+Ordenação: padrão de movimento pedido pelo slot → exercício conhecido (básico, comum ou específico; ver "Revisão do gerador" no M5) adequado ao conhecimento declarado → no fim de uma fase, o exercício principal em que a força subiu continua (a sequência de pesos não zera), o que travou sai e os menores variam; num plano refeito no meio do caminho, o contrário: preferência pelo que a pessoa já fez, para aproveitar o histórico de peso.
 
 ---
 
@@ -259,7 +265,8 @@ Readiness é um check-in de 10 segundos no início da sessão: sono, dor muscula
 
 Aplicar **uma intervenção por vez**, nesta ordem. Mudar duas coisas ao mesmo tempo torna impossível saber o que funcionou.
 
-1. Trocar a faixa de repetições do slot (ex.: 8–12 → 5–8).
+0. Só em exercício menor sem variação: fazer a última série de um jeito diferente (ver "Revisão da divisão" no M5). É a mudança mais leve.
+1. Trocar a faixa de repetições do slot (ex.: 8–12 → 5–8). Não vale para exercício contado em segundos.
 2. Trocar a variação do exercício, mantendo o padrão de movimento.
 3. Aumentar volume do músculo em 2 séries, se estiver abaixo do teto do nível.
 4. Deload e novo mesociclo com ênfase diferente.
@@ -345,7 +352,7 @@ mulheres: 495 / (1,29579 − 0,35004 × log10(cintura + quadril − pescoço) + 
 A tela de sessão é usada de pé, com uma mão, celular suado, às vezes sem sinal:
 
 - Alvos de toque de 48 px no mínimo; nada de campos pequenos lado a lado.
-- **O número da última vez aparece ao lado do campo atual** ("na última: 60 kg × 10 @ RIR 2"). É o recurso de maior valor prático dos apps bem avaliados.
+- **O número da última vez aparece ao lado do campo atual** ("Última vez · ter., 01/12: 22 kg × 10"). É o recurso de maior valor prático dos apps bem avaliados.
 - Registrar uma série não pode exigir rolagem nem mais de dois toques.
 - Cronômetro de descanso dispara sozinho ao confirmar a série.
 - Nenhuma ação espera resposta de rede. Grava local, sincroniza depois.
@@ -430,7 +437,7 @@ Decisões do M5 (migração `0012`, motor em `src/engine/progression.ts`, `plate
 - **Gatilhos** (janela dos últimos 4 treinos do exercício no mesmo dia da semana, fora da semana leve, só depois do último ajuste aceito nele): A = força sem subir em 3 treinos e nenhum deles "Leve"; B = último treino ≥ 5% abaixo do melhor da fase, caindo, e não "Leve"; C = Σ peso × repetições igual (±3%) em 3 treinos de 2 semanas diferentes; D = "Como você está hoje?" baixo nas 3 últimas sessões. Prioridade D > B > A/C.
 - **Respostas:** D → "Uma semana com menos séries" (`sessions.volume_pct` = 80 por uma volta de treinos). B ou degrau 4 → semana leve adiantada: as próximas sessões são da semana leve e, depois de uma volta, a fase termina. A/C → escada por exercício: 1) nova faixa (8–12 → 5–8; faixa baixa sobe); 2) trocar por um parecido (mesmo padrão e músculo, disponível e ainda não usado no treino); 3) +2 séries se o grupo ficar até o teto do nível; 4) semana leve adiantada. Degrau sem opção é pulado.
 - **Nada sem aprovação:** o motor calcula as sugestões no aparelho; a pessoa vê cartão com título, motivo, "Aceitar" e "Agora não". `interventions` (append-only) grava a resposta com gatilho, degrau, tipo, título e motivo. Recusada não volta até haver um treino novo. Aceitar faixa, troca ou séries cria slot novo com `substituiu_slot_id`; o treino passa a usar só os slots em vigor. "Mudanças nesta fase" lista os ajustes aceitos.
-- **Fim da fase:** treinos feitos ÷ previstos, recordes, melhor série no começo e no fim de cada exercício (evoluiu > +2%, travou, caiu < −2%), músculos que evoluíram e travaram, peso no começo e no fim. "Ver a próxima fase" monta a proposta com foco em até 2 músculos (um que travou + os escolhidos no questionário) e evita os exercícios que travaram (−6 na pontuação, motivo "no lugar de um exercício que parou de evoluir"). A proposta mostra "Montado a partir da fase que terminou"; aprovar marca a fase anterior como concluída e guarda o diagnóstico no novo mesociclo.
+- **Fim da fase:** treinos feitos ÷ previstos, recordes, melhor série no começo e no fim de cada exercício (evoluiu > +2%, travou, caiu < −2%), músculos que evoluíram e travaram, peso no começo e no fim. "Ver a próxima fase" monta a proposta com prioridade para todos os músculos escolhidos no questionário e mais um que travou, mantém os exercícios principais que evoluíram e evita os exercícios que travaram (−6 na pontuação, motivo "no lugar de um exercício que parou de evoluir"). A proposta mostra "Montado a partir da fase que terminou"; aprovar marca a fase anterior como concluída e guarda o diagnóstico no novo mesociclo.
 
 Revisão do gerador depois do primeiro uso real (migração `0013`, `src/engine/builder.ts`, `volume.ts`, `scripts/curadoria/c6_familiaridade.cjs`). Os treinos dos dois saíram parecidos: o foco em glúteo e quadríceps virou um exercício a mais numa semana com 4 treinos de parte de cima de 6; apareceram exercícios raros (face pull, Pallof press, pull-through) para quem conhece poucos aparelhos; e barra fixa e flexão ganhavam ponto como "peso livre".
 - **Foco do treino** (`respostas.objetivo.foco`): "Onde você quer mais resultado?" — pernas e glúteos, parte de cima ou corpo todo por igual. O sexo só define a opção que já vem marcada (feminino → pernas e glúteos; masculino → corpo todo); a pessoa troca. O foco escolhe a divisão (tabela 6.2) e põe os grupos dele no topo da faixa; a outra metade fica em manutenção (6.1) e o tempo que sobra vai para o aeróbico, em vez de subir bíceps e tríceps até o meio da faixa. Músculos em especial: até 3 (antes 2). Anamneses antigas deduzem o foco pelos músculos escolhidos (todos de perna → pernas e glúteos; todos de cima → parte de cima).
@@ -448,6 +455,19 @@ Revisão da tela do treino depois do primeiro uso real (migração `0014`, `src/
 - **Ordem livre:** "Pular por agora · fazer depois" leva ao próximo exercício que falta, sem marcar nada; na lista ("escolher") o pulado aparece como "para depois". "Próximo exercício" segue em frente a partir do atual e só no fim da lista volta aos que ficaram. O exercício aberto sobrevive a recarregar a página (`sessionStorage`).
 - **Fiz todas iguais:** depois da primeira série, um toque registra as séries que faltam com o mesmo peso e repetições da última feita (uma linha de `set_logs` por série, como se fossem registradas uma a uma).
 
+Revisão da divisão, da memória de peso e das séries (migração `0016`; `src/engine/builder.ts`, `historico.ts`, `tecnicas.ts`; `src/features/sessao/`). Os dias de "Parte de cima" misturavam peito, costas, ombros, bíceps e tríceps; o último peso quase nunca aparecia, porque cada dia usa exercícios diferentes; e todas as séries eram iguais.
+- **Divisão:** a tabela 6.2 passou a juntar músculos que trabalham juntos. `VERSAO_MOTOR` = 3. Planos já aprovados continuam como estão: cada pessoa monta, revisa e aprova o novo. Músculo em especial sem exercício próprio entra num dia da mesma metade do corpo.
+- **Última vez no treino:** um cartão mostra data, peso e repetições do último treino daquele exercício, e "Histórico" abre os últimos 5, com a mudança entre eles (semana leve não é comparada). Os campos já vêm preenchidos e podem ser alterados. Na primeira vez, aparece o peso usado num exercício parecido (mesmo músculo e movimento), só como referência: nunca preenche o campo. "Treino de hoje" mostra a última vez de cada exercício.
+- **Variações da última série** (`slots.tecnica`): segurar no final, descida lenta, pausa no meio, baixar o peso e continuar, respirar e continuar. "Um lado por vez" não é variação, e sim exercício próprio do catálogo, com histórico separado. No máximo 2 por treino (1 para iniciante), só em exercício menor de máquina, polia ou halter, da semana 2 em diante e fora da semana leve. Cada uma explica como fazer, para que serve e o que anotar, e tem "Fazer normal".
+- **Cuidado:** sinal de alerta no questionário (mesmo liberado), restrição ativa ou nível iniciante → só descida lenta e pausa. Todas lembram de não prender a respiração.
+- **Não promete crescer mais:** [baixar o peso e continuar](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10390395/) e [treinar um lado por vez](https://pubmed.ncbi.nlm.nih.gov/39794667/) empatam com a série comum, e variar demais [pode atrapalhar](https://pubmed.ncbi.nlm.nih.gov/35438660/). Não foi achado estudo sobre segurar no final. Serve para variar e, às vezes, poupar tempo.
+- **Progressão:** a série com variação fica gravada (`set_logs.tecnica`), mas não decide se o peso sobe.
+- **Platô:** a variação é o degrau 0 da escada (8.2).
+- **Prancha em segundos:** `contaSegundos` (prancha e prancha lateral) usa 20–40 s também nos planos antigos; o número fica em `set_logs.reps`.
+- **Halteres:** o campo diz "Peso de um halter (kg)".
+- **Sem rolagem:** ao confirmar uma série, a tela sobe só o necessário para a próxima ficar acima do cronômetro. A medida (quilos, placas, sem peso) fica recolhida depois da primeira vez, e o aviso de recorde flutua sem empurrar os botões.
+- **Vale para todo treino novo:** primeira montagem, "Montar um treino novo", "Outra opção" e fim de fase passam por `montarMesociclo`, então divisão, variações e memória de peso entram sempre. Entre um plano e outro, a variação alterna: evita a que o exercício, ou o músculo, já teve (`tecnicasAnteriores`). Mudou foco, dias, academia ou restrição: a divisão e os exercícios acompanham.
+- **Fora por enquanto:** dois exercícios seguidos sem descanso (bi-set), que exige outra tela de treino.
 
 **M6 — Dashboards**
 Evolução de e1RM por exercício; volume semanal por músculo; peso com média móvel; medidas; aderência.
@@ -498,14 +518,17 @@ O motor é função pura: entra estado, sai prescrição. Isso permite testar se
 
 Cenários mínimos em `src/engine/__tests__/`:
 
-1. Iniciante, hipertrofia, 3 dias, sem restrição → meta de volume no piso (o tempo que sobrar pode subir até o meio da faixa, nunca acima do teto), exercícios de nível iniciante, padrões equilibrados, aeróbico no fim de cada treino.
+1. Iniciante, hipertrofia, 3 dias, sem restrição → meta de volume no piso (o tempo que sobrar pode subir até o meio da faixa, nunca acima do teto), exercícios de nível iniciante, padrões equilibrados, aeróbico no fim de cada treino, dias de peito, ombros e tríceps / pernas completas / costas e bíceps.
 2. Intermediário com dor lombar ativa → nenhum exercício com carga axial no programa.
 3. Sinal de alerta positivo na triagem → geração bloqueada, tela de avaliação médica.
-4. Carga estagnada 4 sessões com RIR no alvo → gatilho A, intervenção 1 (troca de faixa de repetições).
+4. Carga estagnada 4 sessões com RIR no alvo → gatilho A, intervenção 1 (troca de faixa de repetições); em exercício menor que aceita variação, intervenção 0.
 5. e1RM caindo 7% com esforço mantido → gatilho B, deload antecipado.
 6. Readiness baixa 3 sessões seguidas → redução de volume, sem concluir platô.
 7. Academia sem leg press → substituição retorna alternativa de mesmo padrão e músculo.
 8. Peso parado 2 semanas em déficit → ajuste de −10% nas calorias, com registro do motivo.
+9. Todo foco, com 3 dias ou mais → peito e costas nunca no mesmo dia, nem bíceps e tríceps, fora o dia único de parte de cima da tabela 6.2 (`divisao.test.ts`).
+10. Variações → limite por treino, só as leves para quem precisa de cuidado, e série com variação fora da decisão de peso.
+11. Fases seguidas → o principal que evolui fica, o que travou sai, os menores e as variações mudam, e a divisão continua valendo.
 
 ---
 
